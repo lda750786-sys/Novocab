@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>小说背单词 - 沉浸式</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * {
+      font-family: 'Noto Sans SC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: #0f0f23;
+      overscroll-behavior: none;
+    }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      background: rgba(15, 15, 35, 0.95);
+      backdrop-filter: blur(20px);
+    }
+    .nav-item {
+      transition: all 0.3s ease;
+    }
+    .nav-item.active {
+      color: #818cf8;
+    }
+    .nav-item.active .nav-icon {
+      transform: scale(1.2);
+      filter: drop-shadow(0 0 8px rgba(129, 140, 248, 0.5));
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .novel-card {
+      transition: all 0.3s ease;
+    }
+    .novel-card:hover {
+      transform: translateY(-8px);
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .novel-card:active {
+      transform: scale(0.97);
+    }
+    .glow-text {
+      text-shadow: 0 0 40px rgba(129, 140, 248, 0.5);
+    }
+    .progress-ring {
+      filter: drop-shadow(0 0 10px rgba(129, 140, 248, 0.5));
+    }
+  </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen flex flex-col text-white">
+
+  <!-- 顶部区域 -->
+  <header class="px-5 pt-12 pb-6">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-black glow-text">小说背单词</h1>
+      <button class="p-3 glass-card rounded-full">
+        <i data-lucide="settings" class="w-5 h-5 text-gray-400"></i>
+      </button>
+    </div>
+
+    <!-- 今日状态 -->
+    <div class="glass-card rounded-3xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-sm text-gray-400 mb-1">今日学习</p>
+          <div class="text-4xl font-black">25 <span class="text-lg text-gray-400 font-normal">/ 50词</span></div>
+        </div>
+        <div class="relative w-20 h-20">
+          <svg class="w-20 h-20 progress-ring" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="35" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>
+            <circle cx="40" cy="40" r="35" fill="none" stroke="#818cf8" stroke-width="6"
+                    stroke-dasharray="220" stroke-dashoffset="110" stroke-linecap="round"
+                    transform="rotate(-90 40 40)"/>
+          </svg>
+          <div class="absolute inset-0 flex items-center justify-center text-sm font-bold">50%</div>
+        </div>
+      </div>
+      <div class="flex gap-3">
+        <span class="text-xs bg-green-500 bg-opacity-20 text-green-400 px-3 py-1 rounded-full">🔥 连续7天</span>
+        <span class="text-xs bg-purple-500 bg-opacity-20 text-purple-400 px-3 py-1 rounded-full">🎯 目标完成中</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区域 -->
+  <main class="flex-1 overflow-y-auto pb-24 px-5">
+
+    <!-- 小说页面 -->
+    <div id="page-novels" class="page active">
+      <h2 class="text-lg font-bold mb-4 text-gray-300">📖 继续阅读</h2>
+
+      <!-- 当前阅读 -->
+      <div class="glass-card rounded-3xl p-4 mb-4">
+        <div class="flex gap-4">
+          <div class="w-16 h-24 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center text-2xl font-bold shadow-lg">
+            G
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold text-lg mb-1">Great Expectations</h3>
+            <p class="text-sm text-gray-400 mb-2">Charles Dickens · 初级</p>
+            <div class="bg-white bg-opacity-10 rounded-full h-2 mb-2">
+              <div class="bg-gradient-to-r from-purple-400 to-indigo-400 rounded-full h-2 w-2/5"></div>
+            </div>
+            <p class="text-xs text-gray-500">读到第 3 章 · 1,250词</p>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="text-lg font-bold mb-4 text-gray-300">📚 小说库</h2>
+
+      <div class="space-y-3">
+        <div class="novel-card glass-card rounded-2xl p-4 flex items-center gap-4">
+          <div class="w-12 h-16 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center text-xl font-bold">
+            M
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold mb-1">The Moonstone</h3>
+            <p class="text-xs text-gray-400">中级 · 3,820词</p>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+        </div>
+
+        <div class="novel-card glass-card rounded-2xl p-4 flex items-center gap-4">
+          <div class="w-12 h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center text-xl font-bold">
+            H
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold mb-1">Hound of the Baskervilles</h3>
+            <p class="text-xs text-gray-400">高级 · 5,100词</p>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+        </div>
+
+        <div class="novel-card glass-card rounded-2xl p-4 flex items-center gap-4">
+          <div class="w-12 h-16 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center text-xl font-bold">
+            O
+          </div>
+          <div class="flex-1">
+            <h3 class="font-bold mb-1">Oliver Twist</h3>
+            <p class="text-xs text-gray-400">初级 · 3,200词</p>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- 单词页面 -->
+    <div id="page-words" class="page">
+      <h2 class="text-lg font-bold mb-4 text-gray-300">📝 复习任务</h2>
+
+      <div class="glass-card rounded-3xl p-5 mb-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <p class="text-sm text-gray-400 mb-1">待复习单词</p>
+            <div class="text-3xl font-black">15 <span class="text-lg text-gray-400 font-normal">词</span></div>
+          </div>
+          <button class="px-6 py-3 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-xl font-bold shadow-lg">
+            开始复习
+          </button>
+        </div>
+        <p class="text-xs text-gray-500">根据艾宾浩斯遗忘曲线安排</p>
+      </div>
+
+      <h2 class="text-lg font-bold mb-4 text-gray-300">📚 生词本</h2>
+
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-white border-opacity-10">
+          <span class="font-bold">全部单词</span>
+          <span class="text-sm text-gray-400 ml-2">128词</span>
+        </div>
+
+        <div class="divide-y divide-white divide-opacity-5">
+          <div class="px-4 py-3 flex items-center justify-between">
+            <div>
+              <span class="font-medium">eloquent</span>
+              <span class="text-xs text-gray-500 ml-2">/ˈeləkwənt/</span>
+            </div>
+            <span class="text-xs bg-green-500 bg-opacity-20 text-green-400 px-2 py-1 rounded-full">掌握</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between">
+            <div>
+              <span class="font-medium">profound</span>
+              <span class="text-xs text-gray-500 ml-2">/prəˈfaʊnd/</span>
+            </div>
+            <span class="text-xs bg-yellow-500 bg-opacity-20 text-yellow-400 px-2 py-1 rounded-full">学习中</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between">
+            <div>
+              <span class="font-medium">benevolent</span>
+              <span class="text-xs text-gray-500 ml-2">/bəˈnevələnt/</span>
+            </div>
+            <span class="text-xs bg-red-500 bg-opacity-20 text-red-400 px-2 py-1 rounded-full">陌生</span>
+          </div>
+
+          <div class="px-4 py-3 flex items-center justify-between">
+            <div>
+              <span class="font-medium">ubiquitous</span>
+              <span class="text-xs text-gray-500 ml-2">/juːˈbɪkwɪtəs/</span>
+            </div>
+            <span class="text-xs bg-gray-500 bg-opacity-20 text-gray-400 px-2 py-1 rounded-full">新词</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 我的页面 -->
+    <div id="page-profile" class="page">
+      <div class="flex items-center gap-4 mb-6">
+        <div class="w-20 h-20 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-full flex items-center justify-center text-3xl shadow-lg">
+          👤
+        </div>
+        <div>
+          <h2 class="text-2xl font-black">小明</h2>
+          <p class="text-sm text-gray-400">高级学习者 · Lv.8</p>
+        </div>
+      </div>
+
+      <!-- 数据统计 -->
+      <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="glass-card rounded-2xl p-4 text-center">
+          <div class="text-2xl font-black text-purple-400">128</div>
+          <div class="text-xs text-gray-400">已掌握</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center">
+          <div class="text-2xl font-black text-blue-400">45</div>
+          <div class="text-xs text-gray-400">学习中</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center">
+          <div class="text-2xl font-black text-green-400">7</div>
+          <div class="text-xs text-gray-400">连续天数</div>
+        </div>
+      </div>
+
+      <!-- 设置列表 -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="px-4 py-4 flex items-center justify-between border-b border-white border-opacity-10">
+          <div class="flex items-center gap-3">
+            <i data-lucide="user" class="w-5 h-5 text-purple-400"></i>
+            <span class="font-medium">个人资料</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+        </div>
+
+        <div class="px-4 py-4 flex items-center justify-between border-b border-white border-opacity-10">
+          <div class="flex items-center gap-3">
+            <i data-lucide="target" class="w-5 h-5 text-green-400"></i>
+            <span class="font-medium">学习目标</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+        </div>
+
+        <div class="px-4 py-4 flex items-center justify-between border-b border-white border-opacity-10">
+          <div class="flex items-center gap-3">
+            <i data-lucide="bell" class="w-5 h-5 text-blue-400"></i>
+            <span class="font-medium">提醒设置</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+        </div>
+
+        <div class="px-4 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <i data-lucide="moon" class="w-5 h-5 text-gray-400"></i>
+            <span class="font-medium">夜间模式</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-5 h-5 text-gray-500"></i>
+        </div>
+      </div>
+
+      <button class="w-full mt-6 py-4 glass-card rounded-2xl text-red-400 font-medium">
+        退出登录
+      </button>
+    </div>
+  </main>
+
+  <!-- 底部导航栏 -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50">
+    <div class="flex justify-around items-center py-4">
+      <button class="nav-item flex flex-col items-center py-1 px-8 active" onclick="switchTab('novels')">
+        <i data-lucide="book-open" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">小说</span>
+      </button>
+      <button class="nav-item flex flex-col items-center py-1 px-8 text-gray-500" onclick="switchTab('words')">
+        <i data-lucide="book" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">单词</span>
+      </button>
+      <button class="nav-item flex flex-col items-center py-1 px-8 text-gray-500" onclick="switchTab('profile')">
+        <i data-lucide="user" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">我的</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + tab).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        item.classList.add('text-gray-500');
+      });
+
+      const navItems = document.querySelectorAll('.nav-item');
+      if (tab === 'novels') navItems[0].classList.add('active');
+      if (tab === 'words') navItems[1].classList.add('active');
+      if (tab === 'profile') navItems[2].classList.add('active');
+    }
+  </script>
+</body>
+</html>

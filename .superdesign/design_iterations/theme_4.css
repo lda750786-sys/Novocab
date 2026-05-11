@@ -1,0 +1,267 @@
+/* 主题4：春日森林 - 温暖自然风格 */
+:root {
+  /* 主色系 - 温暖绿 */
+  --color-primary: #5d6b52;
+  --color-secondary: #a8c4b8;
+  --color-accent: #7cb083;
+
+  /* 背景色系 - 暖白 */
+  --color-bg: #f8faf7;
+  --color-bg-card: #ffffff;
+  --color-bg-elevated: #eef3ee;
+
+  /* 文字色系 */
+  --color-text: #4a5642;
+  --color-text-secondary: #7a8676;
+  --color-text-muted: #b2bda9;
+
+  /* 功能色 */
+  --color-success: #7cb083;
+  --color-warning: #e8d9a8;
+  --color-error: #d4a5a5;
+
+  /* 渐变 - 温暖自然 */
+  --gradient-hero: linear-gradient(145deg, #eef3ee 0%, #e4ebe3 50%, #d8e2d8 100%);
+  --gradient-card: linear-gradient(180deg, #ffffff 0%, #f8faf7 100%);
+  --gradient-button: linear-gradient(135deg, #7cb083 0%, #8fc49a 100%);
+
+  /* 阴影 - 柔和自然 */
+  --shadow-sm: 0 2px 8px rgba(74, 86, 66, 0.08);
+  --shadow-md: 0 6px 20px rgba(74, 86, 66, 0.1);
+  --shadow-lg: 0 12px 32px rgba(74, 86, 66, 0.12);
+
+  /* 圆角 - 中等圆润 */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  /* 字体 */
+  --font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* 间距 */
+  --spacing-xs: 5px;
+  --spacing-sm: 10px;
+  --spacing-md: 18px;
+  --spacing-lg: 28px;
+  --spacing-xl: 40px;
+}
+
+/* 基础样式 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+/* 卡片样式 - 自然手感 */
+.card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-md);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-4px);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 2px solid var(--color-bg-elevated);
+  margin-bottom: var(--spacing-md);
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* 按钮样式 */
+.btn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-primary {
+  background: var(--gradient-button);
+  color: white;
+  box-shadow: 0 4px 12px rgba(124, 176, 131, 0.3);
+}
+
+.btn-primary:hover {
+  box-shadow: 0 6px 16px rgba(124, 176, 131, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: var(--color-bg-elevated);
+  color: var(--color-primary);
+}
+
+.btn-secondary:hover {
+  background: #e0e8e0;
+}
+
+/* 底部导航 */
+.bottom-nav {
+  background: var(--color-bg-card);
+  border-top: 1px solid var(--color-bg-elevated);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.nav-item {
+  color: var(--color-text-muted);
+  transition: all 0.2s ease;
+}
+
+.nav-item.active {
+  color: var(--color-accent);
+}
+
+.nav-item.active .nav-icon {
+  transform: scale(1.15);
+  filter: drop-shadow(0 2px 4px rgba(124, 176, 131, 0.3));
+}
+
+/* 标签/徽章 */
+.tag {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tag-success {
+  background: rgba(124, 176, 131, 0.15);
+  color: var(--color-accent);
+}
+
+.tag-warning {
+  background: rgba(232, 217, 168, 0.4);
+  color: #7a6b4a;
+}
+
+.tag-info {
+  background: rgba(168, 196, 184, 0.25);
+  color: var(--color-secondary);
+}
+
+/* 输入框 */
+.input {
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-bg-elevated);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-text);
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.input:focus {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 4px rgba(168, 196, 184, 0.2);
+}
+
+/* 进度条 */
+.progress {
+  background: var(--color-bg-elevated);
+  border-radius: 999px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: var(--gradient-button);
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 列表项 */
+.list-item {
+  padding: var(--spacing-md);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--spacing-sm);
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: 2px solid transparent;
+}
+
+.list-item:hover {
+  border-color: var(--color-bg-elevated);
+  background: var(--color-bg-elevated);
+}
+
+.list-item:active {
+  transform: scale(0.98);
+}
+
+/* Hero区域 */
+.hero {
+  background: var(--gradient-hero);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-xl);
+  color: var(--color-primary);
+}
+
+/* 统计卡片 */
+.stat-card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-md);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-value {
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: var(--spacing-xs);
+}
+
+/* 分割线 */
+.divider {
+  height: 2px;
+  background: var(--color-bg-elevated);
+  margin: var(--spacing-md) 0;
+  border-radius: 1px;
+}
+
+/* 文字链接 */
+.link {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  color: var(--color-primary);
+}

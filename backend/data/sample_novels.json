@@ -1,0 +1,49 @@
+{
+  "novels": [
+    {
+      "title": "The Little Prince",
+      "author": "Antoine de Saint-Exupéry",
+      "language": "en",
+      "difficulty_level": "B1",
+      "description": "A poetic tale about a young prince who travels the universe seeking wisdom",
+      "chapters": [
+        {
+          "chapter_number": 1,
+          "title": "Introduction",
+          "content": "Once upon a time, there was a little prince who lived on a small planet. The planet was scarcely larger than a house, and the prince was responsible for taking care of it. Every morning, he would clean his planet and tend to the three volcanoes that stood upon it. He was a diligent and thoughtful boy who cared deeply for his world.",
+          "words": [
+            {"word": "scarcely", "pos": "adverb", "definition_json": {"definitions": ["barely, hardly"], "pronunciation": "ˈskeəsli"}},
+            {"word": "diligent", "pos": "adjective", "definition_json": {"definitions": ["careful and thorough in one's work"], "pronunciation": "ˈdɪlɪdʒənt"}},
+            {"word": "volcanoes", "pos": "noun", "definition_json": {"definitions": ["mountains with an opening in the earth's crust"], "pronunciation": "vɒlˈkeɪnəʊz"}},
+            {"word": "tend", "pos": "verb", "definition_json": {"definitions": ["to care for, look after"], "pronunciation": "tend"}},
+            {"word": "thoughtful", "pos": "adjective", "definition_json": {"definitions": ["showing careful consideration"], "pronunciation": "ˈθɔːtfəl"}}
+          ]
+        },
+        {
+          "chapter_number": 2,
+          "title": "The Rose",
+          "content": "Among the baobab trees that threatened to destroy his world, the prince cultivated a beautiful rose. The rose was vain and demanded constant attention from the prince. It required water, shelter from the wind, and reassurance of the prince's love. Though difficult, the prince cherished his rose deeply and spent every moment caring for it with utmost devotion.",
+          "words": [
+            {"word": "cultivated", "pos": "verb", "definition_json": {"definitions": ["to grow and care for plants"], "pronunciation": "ˈkʌltɪveɪtɪd"}},
+            {"word": "vain", "pos": "adjective", "definition_json": {"definitions": ["having excessive pride in one's appearance"], "pronunciation": "veɪn"}},
+            {"word": "baobab", "pos": "noun", "definition_json": {"definitions": ["a large African tree"], "pronunciation": "ˈbeɪəbæb"}},
+            {"word": "reassurance", "pos": "noun", "definition_json": {"definitions": ["telling someone something to make them less worried"], "pronunciation": "ˌriːəˈʃʊərəns"}},
+            {"word": "devotion", "pos": "noun", "definition_json": {"definitions": ["love and loyalty"], "pronunciation": "dɪˈvəʊʃən"}}
+          ]
+        },
+        {
+          "chapter_number": 3,
+          "title": "Journey Begins",
+          "content": "One day, the little prince decided to leave his planet and explore the universe. He travelled from asteroid to asteroid, encountering strange people: a king with no subjects, a vain merchant, a drunkard, and a businessman obsessed with counting stars. Each person taught him valuable lessons about the peculiarities of grown-ups and their confusing priorities and ambitions.",
+          "words": [
+            {"word": "asteroid", "pos": "noun", "definition_json": {"definitions": ["a small rocky body orbiting the sun"], "pronunciation": "ˈæstərɔɪd"}},
+            {"word": "drunkard", "pos": "noun", "definition_json": {"definitions": ["a person who drinks alcohol excessively"], "pronunciation": "ˈdrʌŋkərd"}},
+            {"word": "obsessed", "pos": "adjective", "definition_json": {"definitions": ["having a preoccupation with something"], "pronunciation": "əbˈsest"}},
+            {"word": "peculiarities", "pos": "noun", "definition_json": {"definitions": ["strange or unusual characteristics"], "pronunciation": "pɪˌkjuːliˈærɪtiz"}},
+            {"word": "ambitions", "pos": "noun", "definition_json": {"definitions": ["desires to achieve success"], "pronunciation": "æmˈbɪʃənz"}}
+          ]
+        }
+      ]
+    }
+  ]
+}

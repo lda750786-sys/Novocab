@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+.venv/
+.venv-1/
+
+# Build outputs
+dist/
+android/app/build/
+android/.gradle/
+android/build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.cursor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Release/APK
+*.apk
+*.ipa
+release/

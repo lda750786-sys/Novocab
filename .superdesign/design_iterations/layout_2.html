@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>小说背单词 - 卡片式</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * {
+      font-family: 'Noto Sans SC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: #f8fafc;
+      overscroll-behavior: none;
+    }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .nav-item {
+      transition: all 0.2s ease;
+    }
+    .nav-item.active {
+      color: #6366f1;
+    }
+    .nav-item.active .nav-icon {
+      transform: scale(1.15);
+    }
+    .nav-item:active {
+      transform: scale(0.9);
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .novel-card {
+      transition: all 0.2s ease;
+    }
+    .novel-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+    .novel-card:active {
+      transform: scale(0.97);
+    }
+    .word-card {
+      transition: all 0.2s ease;
+    }
+    .word-card:active {
+      transform: scale(0.97);
+    }
+    .stat-card {
+      transition: all 0.2s ease;
+    }
+    .stat-card:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="max-w-md mx-auto bg-gray-50 min-h-screen flex flex-col">
+
+  <!-- 顶部导航栏 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="px-4 py-3">
+      <div class="flex items-center justify-between mb-3">
+        <h1 class="text-xl font-bold text-gray-800">📚 小说背单词</h1>
+        <button class="p-2">
+          <i data-lucide="search" class="w-5 h-5 text-gray-600"></i>
+        </button>
+      </div>
+      <!-- 今日进度 -->
+      <div class="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl p-3 text-white">
+        <div class="flex justify-between items-center text-sm mb-2">
+          <span>今日学习进度</span>
+          <span>25/50 词</span>
+        </div>
+        <div class="bg-white bg-opacity-30 rounded-full h-2">
+          <div class="bg-white rounded-full h-2 w-1/2"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区域 -->
+  <main class="flex-1 overflow-y-auto pb-20">
+
+    <!-- 小说页面 -->
+    <div id="page-novels" class="page active">
+      <div class="p-4">
+        <!-- 分类标签 -->
+        <div class="flex gap-2 mb-4 overflow-x-auto pb-2">
+          <span class="px-4 py-2 bg-indigo-500 text-white rounded-full text-sm whitespace-nowrap shadow-md">全部</span>
+          <span class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm whitespace-nowrap shadow">经典</span>
+          <span class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm whitespace-nowrap shadow">科幻</span>
+          <span class="px-4 py-2 bg-white text-gray-600 rounded-full text-sm whitespace-nowrap shadow">悬疑</span>
+        </div>
+
+        <!-- 小说网格 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="novel-card bg-white rounded-2xl overflow-hidden shadow-md">
+            <div class="h-32 bg-gradient-to-br from-purple-400 to-indigo-500 flex items-center justify-center text-white text-3xl font-bold">
+              G
+            </div>
+            <div class="p-3">
+              <h3 class="font-bold text-gray-800 text-sm mb-1 truncate">Great Expectations</h3>
+              <p class="text-xs text-gray-400 mb-2">狄更斯名著</p>
+              <div class="flex justify-between items-center">
+                <span class="text-xs bg-indigo-100 text-indigo-600 px-2 py-1 rounded">初级</span>
+                <span class="text-xs text-gray-400">2,450词</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="novel-card bg-white rounded-2xl overflow-hidden shadow-md">
+            <div class="h-32 bg-gradient-to-br from-blue-400 to-cyan-500 flex items-center justify-center text-white text-3xl font-bold">
+              M
+            </div>
+            <div class="p-3">
+              <h3 class="font-bold text-gray-800 text-sm mb-1 truncate">The Moonstone</h3>
+              <p class="text-xs text-gray-400 mb-2">侦探小说鼻祖</p>
+              <div class="flex justify-between items-center">
+                <span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">中级</span>
+                <span class="text-xs text-gray-400">3,820词</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="novel-card bg-white rounded-2xl overflow-hidden shadow-md">
+            <div class="h-32 bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-white text-3xl font-bold">
+              H
+            </div>
+            <div class="p-3">
+              <h3 class="font-bold text-gray-800 text-sm mb-1 truncate">Hound Baskervilles</h3>
+              <p class="text-xs text-gray-400 mb-2">福尔摩斯探案</p>
+              <div class="flex justify-between items-center">
+                <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded">高级</span>
+                <span class="text-xs text-gray-400">5,100词</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="novel-card bg-white rounded-2xl overflow-hidden shadow-md">
+            <div class="h-32 bg-gradient-to-br from-orange-400 to-red-500 flex items-center justify-center text-white text-3xl font-bold">
+              O
+            </div>
+            <div class="p-3">
+              <h3 class="font-bold text-gray-800 text-sm mb-1 truncate">Oliver Twist</h3>
+              <p class="text-xs text-gray-400 mb-2">苦难童年</p>
+              <div class="flex justify-between items-center">
+                <span class="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded">初级</span>
+                <span class="text-xs text-gray-400">3,200词</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 单词页面 -->
+    <div id="page-words" class="page">
+      <div class="p-4">
+        <!-- 学习数据卡片 -->
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="stat-card bg-white rounded-xl p-3 shadow text-center">
+            <div class="text-2xl font-bold text-indigo-500">128</div>
+            <div class="text-xs text-gray-400">已掌握</div>
+          </div>
+          <div class="stat-card bg-white rounded-xl p-3 shadow text-center">
+            <div class="text-2xl font-bold text-orange-500">15</div>
+            <div class="text-xs text-gray-400">待复习</div>
+          </div>
+          <div class="stat-card bg-white rounded-xl p-3 shadow text-center">
+            <div class="text-2xl font-bold text-green-500">7</div>
+            <div class="text-xs text-gray-400">连续天数</div>
+          </div>
+        </div>
+
+        <!-- 复习卡片 -->
+        <div class="bg-gradient-to-r from-orange-400 to-red-500 rounded-2xl p-4 text-white mb-4 shadow-lg">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-lg font-bold mb-1">📖 复习时间到了</div>
+              <div class="text-sm opacity-90">15个单词等待复习</div>
+            </div>
+            <button class="px-5 py-2 bg-white text-orange-500 rounded-xl font-bold shadow">开始</button>
+          </div>
+        </div>
+
+        <!-- 单词列表 -->
+        <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+          <div class="px-4 py-3 bg-gray-50 border-b border-gray-100">
+            <span class="font-bold text-gray-800">生词本</span>
+            <span class="text-sm text-gray-400 ml-2">128词</span>
+          </div>
+
+          <div class="divide-y divide-gray-50">
+            <div class="word-card px-4 py-3 flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-medium text-gray-800">eloquent</span>
+                  <span class="text-xs text-gray-400">/ˈeləkwənt/</span>
+                </div>
+                <div class="text-xs text-gray-400 mt-1">雄辩的；有说服力的</div>
+              </div>
+              <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded-full">掌握</span>
+            </div>
+
+            <div class="word-card px-4 py-3 flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-medium text-gray-800">profound</span>
+                  <span class="text-xs text-gray-400">/prəˈfaʊnd/</span>
+                </div>
+                <div class="text-xs text-gray-400 mt-1">深刻的；意义深远的</div>
+              </div>
+              <span class="text-xs bg-yellow-100 text-yellow-600 px-2 py-1 rounded-full">学习</span>
+            </div>
+
+            <div class="word-card px-4 py-3 flex items-center gap-3">
+              <div class="flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-medium text-gray-800">benevolent</span>
+                  <span class="text-xs text-gray-400">/bəˈnevələnt/</span>
+                </div>
+                <div class="text-xs text-gray-400 mt-1">仁慈的；善良的</div>
+              </div>
+              <span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full">陌生</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 我的页面 -->
+    <div id="page-profile" class="page">
+      <div class="p-4">
+        <!-- 用户卡片 -->
+        <div class="bg-white rounded-2xl p-5 shadow-md mb-4">
+          <div class="flex items-center gap-4 mb-4">
+            <div class="w-20 h-20 bg-gradient-to-br from-indigo-400 to-purple-500 rounded-full flex items-center justify-center text-white text-3xl">
+              👤
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-gray-800">小明</h2>
+              <p class="text-sm text-gray-500">高级学习者</p>
+              <div class="flex items-center gap-1 mt-1">
+                <span class="text-xs bg-indigo-100 text-indigo-600 px-2 py-1 rounded">Lv.8</span>
+                <span class="text-xs bg-yellow-100 text-yellow-600 px-2 py-1 rounded">🔥 7天</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 学习统计 -->
+        <div class="grid grid-cols-4 gap-2 mb-4">
+          <div class="stat-card bg-white rounded-xl p-3 shadow text-center">
+            <div class="text-lg font-bold text-indigo-500">128</div>
+            <div class="text-xs text-gray-400">掌握</div>
+          </div>
+          <div class="stat-card bg-white rounded-xl p-3 shadow text-center">
+            <div class="text-lg font-bold text-blue-500">45</div>
+            <div class="text-xs text-gray-400">学习中</div>
+          </div>
+          <div class="stat-card bg-white rounded-xl p-3 shadow text-center">
+            <div class="text-lg font-bold text-green-500">1.2k</div>
+            <div class="text-xs text-gray-400">阅读</div>
+          </div>
+          <div class="stat-card bg-white rounded-xl p-3 shadow text-center">
+            <div class="text-lg font-bold text-purple-500">98%</div>
+            <div class="text-xs text-gray-400">正确率</div>
+          </div>
+        </div>
+
+        <!-- 设置列表 -->
+        <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+          <div class="word-card px-4 py-4 flex items-center justify-between border-b border-gray-50">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="user" class="w-5 h-5 text-indigo-500"></i>
+              </div>
+              <span class="font-medium text-gray-800">个人资料</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i>
+          </div>
+
+          <div class="word-card px-4 py-4 flex items-center justify-between border-b border-gray-50">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="target" class="w-5 h-5 text-green-500"></i>
+              </div>
+              <span class="font-medium text-gray-800">学习目标</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i>
+          </div>
+
+          <div class="word-card px-4 py-4 flex items-center justify-between border-b border-gray-50">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="bell" class="w-5 h-5 text-blue-500"></i>
+              </div>
+              <span class="font-medium text-gray-800">提醒设置</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i>
+          </div>
+
+          <div class="word-card px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="log-out" class="w-5 h-5 text-red-500"></i>
+              </div>
+              <span class="font-medium text-gray-800">退出登录</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部导航栏 -->
+  <nav class="bottom-nav bg-white border-t border-gray-200 shadow-lg fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50 rounded-t-3xl">
+    <div class="flex justify-around items-center py-3">
+      <button class="nav-item flex flex-col items-center py-1 px-6 active" onclick="switchTab('novels')">
+        <i data-lucide="book-open" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">小说</span>
+      </button>
+      <button class="nav-item flex flex-col items-center py-1 px-6 text-gray-400" onclick="switchTab('words')">
+        <i data-lucide="book" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">单词</span>
+      </button>
+      <button class="nav-item flex flex-col items-center py-1 px-6 text-gray-400" onclick="switchTab('profile')">
+        <i data-lucide="user" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">我的</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + tab).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        item.classList.add('text-gray-400');
+      });
+
+      const navItems = document.querySelectorAll('.nav-item');
+      if (tab === 'novels') navItems[0].classList.add('active');
+      if (tab === 'words') navItems[1].classList.add('active');
+      if (tab === 'profile') navItems[2].classList.add('active');
+    }
+  </script>
+</body>
+</html>

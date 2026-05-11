@@ -1,0 +1,19 @@
+{
+  "name": "小说背单词 - 主题设计",
+  "version": "1.0.0",
+  "themes": [
+    {
+      "id": "theme_4",
+      "name": "春日森林",
+      "file": "layout_1_theme_4.html",
+      "description": "温暖自然风格 - 活力绿"
+    }
+  ],
+  "layouts": [
+    {
+      "id": "layout_1",
+      "name": "简约经典",
+      "file": "layout_1.html"
+    }
+  ]
+}

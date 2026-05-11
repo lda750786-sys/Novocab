@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>小说背单词 - 双层导航</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * {
+      font-family: 'Noto Sans SC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: #fafaf9;
+      overscroll-behavior: none;
+    }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .nav-item {
+      transition: all 0.2s ease;
+    }
+    .nav-item.active {
+      color: #059669;
+    }
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 3px;
+      background: #059669;
+      border-radius: 2px;
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .top-tab {
+      transition: all 0.2s ease;
+    }
+    .top-tab.active {
+      color: #059669;
+      font-weight: 700;
+    }
+    .top-tab.active .tab-line {
+      width: 100%;
+    }
+    .novel-card {
+      transition: all 0.2s ease;
+    }
+    .novel-card:active {
+      transform: scale(0.97);
+    }
+    .word-item {
+      transition: all 0.15s ease;
+    }
+    .word-item:active {
+      background-color: #f5f5f4;
+    }
+    .menu-card {
+      transition: all 0.2s ease;
+    }
+    .menu-card:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="max-w-md mx-auto bg-stone-50 min-h-screen flex flex-col">
+
+  <!-- 顶部标题 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="px-4 py-4">
+      <div class="flex items-center justify-between mb-4">
+        <h1 class="text-xl font-bold text-stone-800 flex items-center gap-2">
+          <span class="text-2xl">📚</span> 小说背单词
+        </h1>
+        <button class="p-2 bg-stone-100 rounded-full">
+          <i data-lucide="search" class="w-5 h-5 text-stone-600"></i>
+        </button>
+      </div>
+
+      <!-- 顶部Tab导航 -->
+      <div class="flex gap-1 overflow-x-auto pb-2 -mx-1 px-1">
+        <button class="top-tab relative px-4 py-2 text-sm active whitespace-nowrap" onclick="switchTopTab(this)">
+          推荐
+          <div class="tab-line absolute bottom-0 left-4 right-4 h-0.5 bg-emerald-500 rounded transition-all"></div>
+        </button>
+        <button class="top-tab relative px-4 py-2 text-sm text-stone-400 whitespace-nowrap" onclick="switchTopTab(this)">
+          经典文学
+          <div class="tab-line absolute bottom-0 left-4 right-4 h-0.5 bg-emerald-500 rounded transition-all w-0"></div>
+        </button>
+        <button class="top-tab relative px-4 py-2 text-sm text-stone-400 whitespace-nowrap" onclick="switchTopTab(this)">
+          科幻小说
+          <div class="tab-line absolute bottom-0 left-4 right-4 h-0.5 bg-emerald-500 rounded transition-all w-0"></div>
+        </button>
+        <button class="top-tab relative px-4 py-2 text-sm text-stone-400 whitespace-nowrap" onclick="switchTopTab(this)">
+          悬疑推理
+          <div class="tab-line absolute bottom-0 left-4 right-4 h-0.5 bg-emerald-500 rounded transition-all w-0"></div>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区域 -->
+  <main class="flex-1 overflow-y-auto pb-20">
+
+    <!-- 小说页面 -->
+    <div id="page-novels" class="page active">
+      <div class="p-4">
+        <!-- 热门推荐标签 -->
+        <div class="flex items-center gap-2 mb-4">
+          <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-1 rounded font-medium">🔥 热门</span>
+          <span class="text-sm text-stone-600">为你推荐</span>
+        </div>
+
+        <!-- 小说列表 -->
+        <div class="space-y-3">
+          <div class="novel-card bg-white rounded-2xl p-4 shadow-sm flex gap-4 border border-stone-100">
+            <div class="w-16 h-24 bg-gradient-to-br from-purple-500 to-purple-700 rounded-xl flex items-center justify-center text-2xl font-bold text-white shadow-md">
+              G
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-stone-800 mb-1">Great Expectations</h3>
+              <p class="text-sm text-stone-400 mb-2">Charles Dickens</p>
+              <p class="text-xs text-stone-500 line-clamp-2 mb-2">讲述孤儿Pip的成长故事</p>
+              <div class="flex items-center gap-2">
+                <span class="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded">初级</span>
+                <span class="text-xs text-stone-400">2,450词</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="novel-card bg-white rounded-2xl p-4 shadow-sm flex gap-4 border border-stone-100">
+            <div class="w-16 h-24 bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl flex items-center justify-center text-2xl font-bold text-white shadow-md">
+              M
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-stone-800 mb-1">The Moonstone</h3>
+              <p class="text-sm text-stone-400 mb-2">Wilkie Collins</p>
+              <p class="text-xs text-stone-500 line-clamp-2 mb-2">英国侦探小说的开山之作</p>
+              <div class="flex items-center gap-2">
+                <span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded">中级</span>
+                <span class="text-xs text-stone-400">3,820词</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="novel-card bg-white rounded-2xl p-4 shadow-sm flex gap-4 border border-stone-100">
+            <div class="w-16 h-24 bg-gradient-to-br from-green-500 to-green-700 rounded-xl flex items-center justify-center text-2xl font-bold text-white shadow-md">
+              H
+            </div>
+            <div class="flex-1">
+              <h3 class="font-bold text-stone-800 mb-1">Hound of the Baskervilles</h3>
+              <p class="text-sm text-stone-400 mb-2">Arthur Conan Doyle</p>
+              <p class="text-xs text-stone-500 line-clamp-2 mb-2">福尔摩斯探案集的经典之作</p>
+              <div class="flex items-center gap-2">
+                <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded">高级</span>
+                <span class="text-xs text-stone-400">5,100词</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 单词页面 -->
+    <div id="page-words" class="page">
+      <div class="p-4">
+        <!-- 统计数据 -->
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-100">
+            <div class="text-3xl font-bold text-emerald-600 mb-1">128</div>
+            <div class="text-sm text-stone-500">已掌握单词</div>
+          </div>
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-stone-100">
+            <div class="text-3xl font-bold text-orange-500 mb-1">15</div>
+            <div class="text-sm text-stone-500">待复习</div>
+          </div>
+        </div>
+
+        <!-- 复习卡片 -->
+        <div class="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl p-5 text-white mb-5 shadow-md">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-lg font-bold mb-1">📖 复习时间</div>
+              <div class="text-sm opacity-90">15个单词等待复习</div>
+            </div>
+            <button class="px-5 py-2 bg-white text-emerald-600 rounded-xl font-bold shadow">
+              开始
+            </button>
+          </div>
+        </div>
+
+        <!-- 单词列表 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
+          <div class="px-4 py-3 bg-stone-50 border-b border-stone-100">
+            <span class="font-bold text-stone-800">我的生词本</span>
+            <span class="text-sm text-stone-400 ml-2">128词</span>
+          </div>
+
+          <div class="divide-y divide-stone-50">
+            <div class="word-item px-4 py-3 flex items-center justify-between">
+              <div>
+                <span class="font-medium text-stone-800">eloquent</span>
+                <span class="text-xs text-stone-400 ml-2">/ˈeləkwənt/</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded">已掌握</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-stone-300"></i>
+              </div>
+            </div>
+
+            <div class="word-item px-4 py-3 flex items-center justify-between">
+              <div>
+                <span class="font-medium text-stone-800">profound</span>
+                <span class="text-xs text-stone-400 ml-2">/prəˈfaʊnd/</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs bg-yellow-100 text-yellow-600 px-2 py-1 rounded">学习中</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-stone-300"></i>
+              </div>
+            </div>
+
+            <div class="word-item px-4 py-3 flex items-center justify-between">
+              <div>
+                <span class="font-medium text-stone-800">benevolent</span>
+                <span class="text-xs text-stone-400 ml-2">/bəˈnevələnt/</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs bg-red-100 text-red-600 px-2 py-1 rounded">陌生</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-stone-300"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 我的页面 -->
+    <div id="page-profile" class="page">
+      <div class="p-4">
+        <!-- 用户信息 -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-100 mb-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-full flex items-center justify-center text-2xl text-white shadow-md">
+              👤
+            </div>
+            <div>
+              <h2 class="text-xl font-bold text-stone-800">小明</h2>
+              <p class="text-sm text-stone-500">高级学习者</p>
+              <div class="flex items-center gap-1 mt-1">
+                <span class="text-xs bg-emerald-100 text-emerald-600 px-2 py-1 rounded">Lv.8</span>
+                <span class="text-xs bg-orange-100 text-orange-600 px-2 py-1 rounded">🔥 7天</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 菜单列表 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-100 overflow-hidden">
+          <div class="menu-card px-4 py-4 flex items-center justify-between border-b border-stone-50">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="user" class="w-5 h-5 text-purple-500"></i>
+              </div>
+              <span class="font-medium text-stone-800">个人资料</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-stone-300"></i>
+          </div>
+
+          <div class="menu-card px-4 py-4 flex items-center justify-between border-b border-stone-50">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="target" class="w-5 h-5 text-emerald-500"></i>
+              </div>
+              <span class="font-medium text-stone-800">学习目标</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-stone-300"></i>
+          </div>
+
+          <div class="menu-card px-4 py-4 flex items-center justify-between border-b border-stone-50">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="bell" class="w-5 h-5 text-blue-500"></i>
+              </div>
+              <span class="font-medium text-stone-800">提醒设置</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-stone-300"></i>
+          </div>
+
+          <div class="menu-card px-4 py-4 flex items-center justify-between border-b border-stone-50">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-stone-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="moon" class="w-5 h-5 text-stone-500"></i>
+              </div>
+              <span class="font-medium text-stone-800">夜间模式</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-stone-300"></i>
+          </div>
+
+          <div class="menu-card px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="log-out" class="w-5 h-5 text-red-500"></i>
+              </div>
+              <span class="font-medium text-stone-800">退出登录</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5 text-stone-300"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部导航栏 -->
+  <nav class="bottom-nav bg-white border-t border-stone-200 fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50">
+    <div class="flex justify-around items-center py-2">
+      <button class="nav-item relative flex flex-col items-center py-2 px-8 active" onclick="switchTab('novels')">
+        <i data-lucide="book-open" class="w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">小说</span>
+      </button>
+      <button class="nav-item relative flex flex-col items-center py-2 px-8 text-stone-400" onclick="switchTab('words')">
+        <i data-lucide="book" class="w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">单词</span>
+      </button>
+      <button class="nav-item relative flex flex-col items-center py-2 px-8 text-stone-400" onclick="switchTab('profile')">
+        <i data-lucide="user" class="w-6 h-6 mb-1"></i>
+        <span class="text-xs font-medium">我的</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + tab).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+        item.classList.add('text-stone-400');
+      });
+
+      const navItems = document.querySelectorAll('.nav-item');
+      if (tab === 'novels') navItems[0].classList.add('active');
+      if (tab === 'words') navItems[1].classList.add('active');
+      if (tab === 'profile') navItems[2].classList.add('active');
+    }
+
+    function switchTopTab(btn) {
+      document.querySelectorAll('.top-tab').forEach(tab => {
+        tab.classList.remove('active');
+        tab.classList.add('text-stone-400');
+      });
+      btn.classList.add('active');
+      btn.classList.remove('text-stone-400');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+/* 主题3：冰川湖 - 现代极简风格 */
+:root {
+  /* 主色系 - 冷色调 */
+  --color-primary: #5a6b63;
+  --color-secondary: #9bc4cb;
+  --color-accent: #7aa5a0;
+
+  /* 背景色系 - 近白色 */
+  --color-bg: #fafcfa;
+  --color-bg-card: #ffffff;
+  --color-bg-elevated: #f0f4f2;
+
+  /* 文字色系 */
+  --color-text: #3d4a44;
+  --color-text-secondary: #6b7872;
+  --color-text-muted: #9aa59c;
+
+  /* 功能色 */
+  --color-success: #7aa5a0;
+  --color-warning: #b8c9b0;
+  --color-error: #c49a9a;
+
+  /* 渐变 - 冷调极简 */
+  --gradient-hero: linear-gradient(160deg, #f0f4f2 0%, #e8f0ec 50%, #dce9e5 100%);
+  --gradient-card: linear-gradient(180deg, #ffffff 0%, #fafcfa 100%);
+  --gradient-button: linear-gradient(135deg, #7aa5a0 0%, #9bc4cb 100%);
+
+  /* 阴影 - 极细 */
+  --shadow-sm: 0 1px 2px rgba(61, 74, 68, 0.04);
+  --shadow-md: 0 2px 8px rgba(61, 74, 68, 0.06);
+  --shadow-lg: 0 4px 20px rgba(61, 74, 68, 0.08);
+
+  /* 圆角 - 小而精致 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+
+  /* 字体 */
+  --font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+
+  /* 间距 */
+  --spacing-xs: 3px;
+  --spacing-sm: 8px;
+  --spacing-md: 14px;
+  --spacing-lg: 22px;
+  --spacing-xl: 30px;
+}
+
+/* 基础样式 */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-normal);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#app {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+}
+
+/* 卡片样式 - 极致简约 */
+.card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-md);
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-bottom: var(--spacing-sm);
+  border-bottom: 1px solid var(--color-bg-elevated);
+  margin-bottom: var(--spacing-sm);
+  font-weight: var(--font-weight-medium);
+  font-size: 14px;
+}
+
+/* 按钮样式 - 扁平化 */
+.btn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  border: none;
+  font-weight: var(--font-weight-medium);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #4a5a52;
+}
+
+.btn-secondary {
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover {
+  background: #e4e8e5;
+}
+
+/* 底部导航 */
+.bottom-nav {
+  background: var(--color-bg-card);
+  border-top: 1px solid var(--color-bg-elevated);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.nav-item {
+  color: var(--color-text-muted);
+  transition: all 0.15s ease;
+}
+
+.nav-item.active {
+  color: var(--color-primary);
+}
+
+.nav-item.active .nav-icon {
+  transform: scale(1.05);
+}
+
+/* 标签/徽章 */
+.tag {
+  padding: 2px var(--spacing-sm);
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tag-success {
+  background: rgba(122, 165, 160, 0.1);
+  color: var(--color-accent);
+}
+
+.tag-warning {
+  background: rgba(184, 201, 176, 0.3);
+  color: #5a6b5a;
+}
+
+.tag-info {
+  background: rgba(155, 196, 203, 0.15);
+  color: var(--color-secondary);
+}
+
+/* 输入框 */
+.input {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-bg-elevated);
+  border-radius: var(--radius-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.15s ease;
+  font-size: 14px;
+}
+
+.input:focus {
+  border-color: var(--color-secondary);
+}
+
+/* 进度条 */
+.progress {
+  background: var(--color-bg-elevated);
+  border-radius: 3px;
+  height: 4px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  background: var(--color-accent);
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+/* 列表项 */
+.list-item {
+  padding: var(--spacing-md);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-sm);
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.list-item:hover {
+  background: var(--color-bg-elevated);
+}
+
+.list-item:active {
+  background: #e8ece9;
+}
+
+/* Hero区域 */
+.hero {
+  background: var(--gradient-hero);
+  border-radius: var(--radius-lg);
+  padding: var(--spacing-lg);
+  color: var(--color-primary);
+}
+
+/* 统计卡片 */
+.stat-card {
+  background: var(--color-bg-card);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.stat-label {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* 分割线 */
+.divider {
+  height: 1px;
+  background: var(--color-bg-elevated);
+  margin: var(--spacing-sm) 0;
+}
+
+/* 文字链接 */
+.link {
+  color: var(--color-secondary);
+  text-decoration: none;
+  font-weight: var(--font-weight-medium);
+  transition: color 0.15s ease;
+}
+
+.link:hover {
+  color: var(--color-primary);
+}

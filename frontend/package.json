@@ -1,0 +1,36 @@
+{
+  "name": "novel-vocab-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "electron.js",
+  "scripts": {
+    "dev": "vite",
+    "dev:electron": "electron .",
+    "build": "vite build",
+    "build:electron": "npm run build && electron-builder --config electron-builder.json",
+    "preview": "vite preview",
+    "remotion:preview": "remotion preview --entry src/remotion/index.jsx",
+    "remotion:render": "remotion render --entry src/remotion/index.jsx CoolAnimation out/video.mp4"
+  },
+  "dependencies": {
+    "@capacitor/android": "^5.7.0",
+    "@capacitor/app": "^5.0.8",
+    "@capacitor/cli": "^5.7.0",
+    "@capacitor/core": "^5.7.0",
+    "axios": "^1.6.0",
+    "element-plus": "^2.5.0",
+    "pinia": "^2.1.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "^4.0.0",
+    "vue": "^3.4.0",
+    "vue-router": "^4.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.0",
+    "electron": "^42.0.0",
+    "electron-builder": "^26.8.1",
+    "vite": "^5.0.0"
+  }
+}

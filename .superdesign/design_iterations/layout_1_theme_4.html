@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>小说背单词 - 主题4：春日森林</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --color-primary: #5d6b52;
+      --color-secondary: #a8c4b8;
+      --color-accent: #7cb083;
+      --color-bg: #f8faf7;
+      --color-bg-card: #ffffff;
+      --color-bg-elevated: #eef3ee;
+      --color-text: #4a5642;
+      --color-text-secondary: #7a8676;
+      --color-text-muted: #b2bda9;
+      --color-success: #7cb083;
+      --color-warning: #e8d9a8;
+      --color-error: #d4a5a5;
+      --color-nav-active: #7cb083;
+    }
+
+    * {
+      font-family: 'Noto Sans SC', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: var(--color-bg);
+      overscroll-behavior: none;
+    }
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      background: var(--color-bg-card) !important;
+      border-top-color: var(--color-bg-elevated) !important;
+    }
+    .nav-item {
+      transition: all 0.2s ease;
+      color: var(--color-text-muted);
+    }
+    .nav-item.active {
+      color: var(--color-nav-active);
+    }
+    .nav-item.active .nav-icon {
+      transform: scale(1.15);
+      filter: drop-shadow(0 2px 4px rgba(124, 176, 131, 0.3));
+    }
+    .nav-item:active {
+      transform: scale(0.95);
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+      animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .novel-card {
+      background: var(--color-bg-card) !important;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .novel-card:hover {
+      box-shadow: 0 6px 20px rgba(74, 86, 66, 0.1);
+      transform: translateY(-4px);
+    }
+    .novel-card:active {
+      transform: scale(0.98);
+    }
+    .word-item {
+      transition: all 0.2s ease;
+    }
+    .word-item:active {
+      background-color: var(--color-bg-elevated);
+    }
+
+    /* 覆盖通用样式 */
+    .bg-white { background-color: var(--color-bg-card) !important; }
+    .text-gray-800 { color: var(--color-text) !important; }
+    .text-gray-600 { color: var(--color-text-secondary) !important; }
+    .text-gray-500 { color: var(--color-text-secondary) !important; }
+    .text-gray-400 { color: var(--color-text-muted) !important; }
+    .bg-gray-50 { background-color: var(--color-bg) !important; }
+    .bg-gray-100 { background-color: var(--color-bg-elevated) !important; }
+    .border-gray-100 { border-color: var(--color-bg-elevated) !important; }
+    .border-gray-50 { border-color: var(--color-bg-elevated) !important; }
+
+    /* 标签样式 */
+    .tag-primary { background: rgba(124, 176, 131, 0.15); color: var(--color-accent); }
+
+    /* Hero卡片渐变 */
+    .hero-gradient {
+      background: linear-gradient(135deg, #7cb083 0%, #8fc49a 100%);
+    }
+
+    /* 搜索栏 */
+    .search-bar {
+      background: var(--color-bg-card) !important;
+      box-shadow: 0 2px 8px rgba(74, 86, 66, 0.08);
+    }
+
+    /* 分类标签 */
+    .category-tag {
+      background: var(--color-bg-elevated);
+      color: var(--color-text-secondary);
+    }
+    .category-tag.active {
+      background: var(--color-accent);
+      color: white;
+      box-shadow: 0 2px 8px rgba(124, 176, 131, 0.3);
+    }
+
+    /* 单词状态标签 */
+    .status-mastered { background: rgba(124, 176, 131, 0.15); color: var(--color-success); }
+    .status-learning { background: rgba(232, 217, 168, 0.4); color: #7a6b4a; }
+    .status-new { background: var(--color-bg-elevated); color: var(--color-text-secondary); }
+
+    /* 设置项图标背景 */
+    .icon-bg-primary { background: rgba(124, 176, 131, 0.15); }
+    .icon-primary { color: var(--color-accent); }
+
+    /* 按钮样式 */
+    .btn-accent {
+      background: linear-gradient(135deg, #7cb083 0%, #8fc49a 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(124, 176, 131, 0.3);
+    }
+    .btn-accent:hover {
+      box-shadow: 0 6px 16px rgba(124, 176, 131, 0.4);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="max-w-md mx-auto min-h-screen flex flex-col">
+
+  <!-- 顶部导航栏 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="flex items-center justify-between px-4 py-3">
+      <button class="p-2 -ml-2">
+        <i data-lucide="chevron-left" class="w-6 h-6" style="color: var(--color-text-secondary)"></i>
+      </button>
+      <h1 class="text-lg font-bold" style="color: var(--color-text)">小说背单词</h1>
+      <button class="p-2 -mr-2">
+        <i data-lucide="settings" class="w-6 h-6" style="color: var(--color-text-secondary)"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容区域 -->
+  <main class="flex-1 overflow-y-auto pb-20">
+
+    <!-- 小说页面 -->
+    <div id="page-novels" class="page active">
+      <div class="p-4">
+        <!-- 搜索栏 -->
+        <div class="search-bar rounded-2xl px-4 py-3 flex items-center gap-3 mb-4">
+          <i data-lucide="search" class="w-5 h-5" style="color: var(--color-text-muted)"></i>
+          <input type="text" placeholder="搜索小说..." class="flex-1 bg-transparent outline-none" style="color: var(--color-text)">
+        </div>
+
+        <!-- 分类标签 -->
+        <div class="flex gap-2 mb-4 overflow-x-auto pb-2">
+          <span class="category-tag active px-4 py-2 rounded-full text-sm whitespace-nowrap">全部</span>
+          <span class="category-tag px-4 py-2 rounded-full text-sm whitespace-nowrap">经典文学</span>
+          <span class="category-tag px-4 py-2 rounded-full text-sm whitespace-nowrap">科幻小说</span>
+          <span class="category-tag px-4 py-2 rounded-full text-sm whitespace-nowrap">悬疑推理</span>
+        </div>
+
+        <!-- 小说列表 -->
+        <div class="space-y-3">
+          <div class="novel-card rounded-2xl p-4 flex gap-4">
+            <div class="w-20 h-28 rounded-xl flex items-center justify-center text-white text-2xl font-bold" style="background: linear-gradient(135deg, #7cb083 0%, #5d6b52 100%);">G</div>
+            <div class="flex-1">
+              <h3 class="font-bold mb-1" style="color: var(--color-text)">Great Expectations</h3>
+              <p class="text-sm mb-2" style="color: var(--color-text-secondary)">Charles Dickens</p>
+              <p class="text-xs line-clamp-2" style="color: var(--color-text-muted)">讲述孤儿Pip的成长故事</p>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-xs px-2 py-1 rounded tag-primary">初级</span>
+                <span class="text-xs" style="color: var(--color-text-muted)">2,450词</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="novel-card rounded-2xl p-4 flex gap-4">
+            <div class="w-20 h-28 rounded-xl flex items-center justify-center text-white text-2xl font-bold" style="background: linear-gradient(135deg, #a8c4b8 0%, #7cb083 100%);">M</div>
+            <div class="flex-1">
+              <h3 class="font-bold mb-1" style="color: var(--color-text)">The Moonstone</h3>
+              <p class="text-sm mb-2" style="color: var(--color-text-secondary)">Wilkie Collins</p>
+              <p class="text-xs line-clamp-2" style="color: var(--color-text-muted)">英国侦探小说的开山之作</p>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-xs px-2 py-1 rounded" style="background: rgba(168, 196, 184, 0.25); color: #5a7a6a;">中级</span>
+                <span class="text-xs" style="color: var(--color-text-muted)">3,820词</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="novel-card rounded-2xl p-4 flex gap-4">
+            <div class="w-20 h-28 rounded-xl flex items-center justify-center text-white text-2xl font-bold" style="background: linear-gradient(135deg, #5d6b52 0%, #7cb083 100%);">H</div>
+            <div class="flex-1">
+              <h3 class="font-bold mb-1" style="color: var(--color-text)">The Hound of the Baskervilles</h3>
+              <p class="text-sm mb-2" style="color: var(--color-text-secondary)">Arthur Conan Doyle</p>
+              <p class="text-xs line-clamp-2" style="color: var(--color-text-muted)">福尔摩斯探案集的经典之作</p>
+              <div class="flex items-center gap-2 mt-2">
+                <span class="text-xs px-2 py-1 rounded" style="background: rgba(93, 107, 82, 0.1); color: var(--color-primary);">高级</span>
+                <span class="text-xs" style="color: var(--color-text-muted)">5,100词</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 单词页面 -->
+    <div id="page-words" class="page">
+      <div class="p-4">
+        <!-- 学习进度卡片 -->
+        <div class="hero-gradient rounded-2xl p-5 text-white mb-5 shadow-lg">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-sm opacity-80">今日学习</span>
+            <span class="text-xs bg-white bg-opacity-20 px-2 py-1 rounded">连续7天</span>
+          </div>
+          <div class="text-3xl font-bold mb-1">25</div>
+          <div class="text-sm opacity-80">已掌握 128 / 500 词</div>
+          <div class="mt-3 bg-white bg-opacity-20 rounded-full h-2">
+            <div class="bg-white rounded-full h-2 w-1/4"></div>
+          </div>
+        </div>
+
+        <!-- 快速复习 -->
+        <div class="rounded-2xl p-4 mb-4" style="background: var(--color-bg-card); box-shadow: 0 2px 8px rgba(74, 86, 66, 0.08);">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(232, 217, 168, 0.4);">
+                <i data-lucide="clock" class="w-6 h-6" style="color: #7a6b4a;"></i>
+              </div>
+              <div>
+                <h3 class="font-bold" style="color: var(--color-text)">待复习</h3>
+                <p class="text-sm" style="color: var(--color-text-secondary)">15个单词</p>
+              </div>
+            </div>
+            <button class="px-4 py-2 rounded-xl text-sm font-medium btn-accent">开始</button>
+          </div>
+        </div>
+
+        <!-- 单词列表 -->
+        <div class="rounded-2xl overflow-hidden" style="background: var(--color-bg-card); box-shadow: 0 2px 8px rgba(74, 86, 66, 0.08);">
+          <div class="px-4 py-3 border-b-2" style="border-color: var(--color-bg-elevated);">
+            <span class="font-bold" style="color: var(--color-text)">我的生词本</span>
+            <span class="text-sm ml-2" style="color: var(--color-text-muted)">128词</span>
+          </div>
+
+          <div class="divide-y-2" style="border-color: var(--color-bg-elevated);">
+            <div class="word-item px-4 py-3 flex items-center justify-between">
+              <div>
+                <span class="font-medium" style="color: var(--color-text)">eloquent</span>
+                <span class="text-xs ml-2" style="color: var(--color-text-muted)">/ˈeləkwənt/</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2 py-1 rounded status-mastered">已掌握</span>
+                <i data-lucide="chevron-right" class="w-4 h-4" style="color: var(--color-text-muted)"></i>
+              </div>
+            </div>
+
+            <div class="word-item px-4 py-3 flex items-center justify-between">
+              <div>
+                <span class="font-medium" style="color: var(--color-text)">profound</span>
+                <span class="text-xs ml-2" style="color: var(--color-text-muted)">/prəˈfaʊnd/</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2 py-1 rounded status-learning">学习中</span>
+                <i data-lucide="chevron-right" class="w-4 h-4" style="color: var(--color-text-muted)"></i>
+              </div>
+            </div>
+
+            <div class="word-item px-4 py-3 flex items-center justify-between">
+              <div>
+                <span class="font-medium" style="color: var(--color-text)">benevolent</span>
+                <span class="text-xs ml-2" style="color: var(--color-text-muted)">/bəˈnevələnt/</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2 py-1 rounded" style="background: rgba(212, 165, 165, 0.2); color: var(--color-error);">陌生</span>
+                <i data-lucide="chevron-right" class="w-4 h-4" style="color: var(--color-text-muted)"></i>
+              </div>
+            </div>
+
+            <div class="word-item px-4 py-3 flex items-center justify-between">
+              <div>
+                <span class="font-medium" style="color: var(--color-text)">ubiquitous</span>
+                <span class="text-xs ml-2" style="color: var(--color-text-muted)">/juːˈbɪkwɪtəs/</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2 py-1 rounded status-new">新词</span>
+                <i data-lucide="chevron-right" class="w-4 h-4" style="color: var(--color-text-muted)"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 我的页面 -->
+    <div id="page-profile" class="page">
+      <div class="p-4">
+        <!-- 用户信息卡片 -->
+        <div class="hero-gradient rounded-2xl p-5 text-white mb-5 shadow-lg">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center text-2xl">
+              👤
+            </div>
+            <div>
+              <h2 class="text-xl font-bold">小明</h2>
+              <p class="text-sm opacity-80">高级学习者</p>
+            </div>
+          </div>
+          <div class="mt-4 flex justify-around">
+            <div class="text-center">
+              <div class="text-2xl font-bold">128</div>
+              <div class="text-xs opacity-80">已掌握</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold">7</div>
+              <div class="text-xs opacity-80">连续天数</div>
+            </div>
+            <div class="text-center">
+              <div class="text-2xl font-bold">25</div>
+              <div class="text-xs opacity-80">今日学习</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 设置列表 -->
+        <div class="rounded-2xl overflow-hidden" style="background: var(--color-bg-card); box-shadow: 0 2px 8px rgba(74, 86, 66, 0.08);">
+          <div class="word-item px-4 py-4 flex items-center justify-between border-b-2" style="border-color: var(--color-bg-elevated);">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl icon-bg-primary flex items-center justify-center">
+                <i data-lucide="user" class="w-5 h-5 icon-primary"></i>
+              </div>
+              <span class="font-medium" style="color: var(--color-text)">个人资料</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5" style="color: var(--color-text-muted)"></i>
+          </div>
+
+          <div class="word-item px-4 py-4 flex items-center justify-between border-b-2" style="border-color: var(--color-bg-elevated);">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(168, 196, 184, 0.25);">
+                <i data-lucide="target" class="w-5 h-5" style="color: #5a7a6a;"></i>
+              </div>
+              <span class="font-medium" style="color: var(--color-text)">学习目标</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5" style="color: var(--color-text-muted)"></i>
+          </div>
+
+          <div class="word-item px-4 py-4 flex items-center justify-between border-b-2" style="border-color: var(--color-bg-elevated);">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(124, 176, 131, 0.15);">
+                <i data-lucide="bell" class="w-5 h-5 icon-primary"></i>
+              </div>
+              <span class="font-medium" style="color: var(--color-text)">提醒设置</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5" style="color: var(--color-text-muted)"></i>
+          </div>
+
+          <div class="word-item px-4 py-4 flex items-center justify-between border-b-2" style="border-color: var(--color-bg-elevated);">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: var(--color-bg-elevated);">
+                <i data-lucide="moon" class="w-5 h-5" style="color: var(--color-text-muted);"></i>
+              </div>
+              <span class="font-medium" style="color: var(--color-text)">夜间模式</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5" style="color: var(--color-text-muted)"></i>
+          </div>
+
+          <div class="word-item px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: rgba(212, 165, 165, 0.2);">
+                <i data-lucide="log-out" class="w-5 h-5" style="color: var(--color-error);"></i>
+              </div>
+              <span class="font-medium" style="color: var(--color-text)">退出登录</span>
+            </div>
+            <i data-lucide="chevron-right" class="w-5 h-5" style="color: var(--color-text-muted)"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部导航栏 -->
+  <nav class="bottom-nav border-t fixed bottom-0 left-0 right-0 max-w-md mx-auto z-50">
+    <div class="flex justify-around items-center py-2">
+      <button class="nav-item flex flex-col items-center py-2 px-6 active" onclick="switchTab('novels')">
+        <i data-lucide="book-open" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs">小说</span>
+      </button>
+      <button class="nav-item flex flex-col items-center py-2 px-6" onclick="switchTab('words')">
+        <i data-lucide="book" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs">单词</span>
+      </button>
+      <button class="nav-item flex flex-col items-center py-2 px-6" onclick="switchTab('profile')">
+        <i data-lucide="user" class="nav-icon w-6 h-6 mb-1"></i>
+        <span class="text-xs">我的</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    lucide.createIcons();
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + tab).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.classList.remove('active');
+      });
+
+      const navItems = document.querySelectorAll('.nav-item');
+      if (tab === 'novels') navItems[0].classList.add('active');
+      if (tab === 'words') navItems[1].classList.add('active');
+      if (tab === 'profile') navItems[2].classList.add('active');
+    }
+  </script>
+</body>
+</html>

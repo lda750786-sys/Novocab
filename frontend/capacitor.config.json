@@ -1,0 +1,15 @@
+{
+  "appId": "com.novelvocab.app",
+  "appName": "NovelVocab",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true,
+    "content": {
+      "originalDistributionFile": "public/index.html"
+    }
+  },
+  "server": {
+    "androidScheme": "http",
+    "hostname": "localhost"
+  }
+}
