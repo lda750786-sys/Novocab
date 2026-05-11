@@ -6,9 +6,7 @@
         <el-icon><Bell /></el-icon>
       </button>
       <h1 class="header-title">小说背单词</h1>
-      <button class="header-btn">
-        <el-icon><Setting /></el-icon>
-      </button>
+      <div class="header-spacer"></div>
     </header>
 
     <!-- 主内容区域 -->
@@ -21,81 +19,64 @@
         <el-button size="small" type="primary" @click="downloadUpdate">立即更新</el-button>
       </div>
 
-      <!-- Hero 区域 -->
-      <div class="hero-gradient">
-        <h1>小说记单词</h1>
-        <p>在阅读中学习，在学习中阅读</p>
-        <div class="hero-buttons">
-          <el-button type="primary" size="large" @click="$router.push('/novels')">
-            开始阅读
-          </el-button>
-          <el-button size="large" @click="$router.push('/review')" v-if="isLoggedIn">
-            复习单词
-          </el-button>
-        </div>
-      </div>
-
-      <!-- 今日学习进度 -->
-      <div class="progress-card" v-if="isLoggedIn">
+      <!-- 简洁进度区域 -->
+      <div class="progress-section">
         <div class="progress-header">
           <span class="progress-label">今日学习</span>
           <span class="streak-badge" v-if="stats.streakDays > 0">连续{{ stats.streakDays }}天</span>
         </div>
-        <div class="progress-value">{{ stats.todayWords || 0 }}</div>
-        <div class="progress-sub">已掌握 {{ stats.vocabularyCount || 0 }} / {{ stats.targetWords || 500 }} 词</div>
+        <div class="progress-value">{{ stats.todayWords || 0 }} <span class="progress-unit">词</span></div>
         <div class="progress-bar">
           <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
         </div>
+        <div class="progress-sub">已掌握 {{ stats.vocabularyCount || 0 }} / {{ stats.targetWords || 500 }} 词</div>
       </div>
 
-      <!-- 待复习卡片 -->
-      <div class="review-prompt-card" v-if="isLoggedIn && stats.dueReview > 0">
-        <div class="review-prompt-content">
-          <div class="review-icon">
-            <el-icon><Clock /></el-icon>
-          </div>
-          <div class="review-info">
-            <h3>待复习</h3>
-            <p>{{ stats.dueReview }}个单词</p>
-          </div>
-        </div>
-        <el-button class="btn-accent" @click="$router.push('/review')">开始</el-button>
+      <!-- 开始学习按钮 -->
+      <button class="start-btn" @click="$router.push('/novels')">
+        开始学习
+      </button>
+
+      <!-- 分隔标题 -->
+      <div class="section-divider">
+        <span>按考试筛选</span>
       </div>
 
-      <!-- 功能入口 -->
-      <div class="features">
-        <div class="feature-card" @click="$router.push('/novels')">
-          <div class="feature-icon">
-            <el-icon size="32"><Reading /></el-icon>
-          </div>
-          <div class="feature-text">
-            <h3>海量小说</h3>
-            <p>精选各类英文小说，从入门到进阶</p>
-          </div>
-          <el-icon class="feature-arrow"><ArrowRight /></el-icon>
-        </div>
+      <!-- 考试级别筛选 -->
+      <div class="filter-chips">
+        <span
+          v-for="exam in examFilters"
+          :key="exam.value"
+          class="chip"
+          :class="{ active: selectedExam === exam.value }"
+          @click="selectedExam = exam.value"
+        >
+          {{ exam.label }}
+        </span>
+      </div>
 
-        <div class="feature-card" @click="$router.push('/vocabulary')">
-          <div class="feature-icon" style="background: rgba(168, 196, 184, 0.25);">
-            <el-icon size="32" style="color: #5a7a6a;"><Memo /></el-icon>
-          </div>
-          <div class="feature-text">
-            <h3>智能生词本</h3>
-            <p>点击即可添加生词，轻松管理你的词汇库</p>
-          </div>
-          <el-icon class="feature-arrow"><ArrowRight /></el-icon>
-        </div>
+      <!-- 分隔标题 -->
+      <div class="section-divider">
+        <span>按题材筛选</span>
+      </div>
 
-        <div class="feature-card" @click="$router.push('/review')">
-          <div class="feature-icon" style="background: rgba(232, 217, 168, 0.4);">
-            <el-icon size="32" style="color: #7a6b4a;"><Clock /></el-icon>
-          </div>
-          <div class="feature-text">
-            <h3>科学复习</h3>
-            <p>艾宾浩斯遗忘曲线，精准安排复习时间</p>
-          </div>
-          <el-icon class="feature-arrow"><ArrowRight /></el-icon>
-        </div>
+      <!-- 题材筛选 -->
+      <div class="filter-chips">
+        <span
+          v-for="genre in genreFilters"
+          :key="genre.value"
+          class="chip"
+          :class="{ active: selectedGenre === genre.value }"
+          @click="selectedGenre = genre.value"
+        >
+          {{ genre.label }}
+        </span>
+      </div>
+
+      <!-- 待复习提示 -->
+      <div class="review-hint" v-if="isLoggedIn && stats.dueReview > 0" @click="$router.push('/review')">
+        <span class="review-count">{{ stats.dueReview }} 个单词待复习</span>
+        <el-icon><ArrowRight /></el-icon>
       </div>
     </main>
   </div>
@@ -105,7 +86,8 @@
 import { ref, computed, onMounted, watch, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { reviewApi } from '../api/services'
-import { Reading, Memo, Clock, Bell, Setting, ArrowRight } from '@element-plus/icons-vue'
+import { examFilters, genreFilters } from '../constants/filters'
+import { Bell, ArrowRight } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
 const authStore = useAuthStore()
@@ -164,13 +146,12 @@ watch(isLoggedIn, (loggedIn) => {
   if (loggedIn) {
     fetchStats()
   }
-})
+}, { immediate: false })
 
 onMounted(() => {
   if (isLoggedIn.value) {
     fetchStats()
   }
-  handleUpdateEvent()
   window.addEventListener('app-update-available', handleUpdateEvent)
 })
 
@@ -195,12 +176,11 @@ onUnmounted(() => {
   align-items: center;
   padding: 12px 16px;
   background: var(--color-bg-card);
-  box-shadow: 0 2px 8px rgba(74, 86, 66, 0.08);
 }
 
 .header-title {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 600;
   color: var(--color-text);
   margin: 0;
 }
@@ -213,9 +193,13 @@ onUnmounted(() => {
   color: var(--color-text-secondary);
 }
 
+.header-spacer {
+  width: 36px;
+}
+
 /* 主内容区域 */
 .main-content {
-  padding: 16px;
+  padding: 24px 20px;
   padding-bottom: 100px;
 }
 
@@ -228,47 +212,16 @@ onUnmounted(() => {
   color: white;
   padding: 10px 16px;
   border-radius: var(--radius-md);
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 
 .update-content {
   font-size: 14px;
 }
 
-/* Hero 区域 */
-.hero-gradient {
-  background: linear-gradient(135deg, #7cb083 0%, #8fc49a 100%);
-  border-radius: var(--radius-xl);
-  padding: 24px 20px;
-  color: white;
-  margin-bottom: 16px;
-  text-align: center;
-}
-
-.hero-gradient h1 {
-  font-size: 28px;
-  margin: 0 0 8px 0;
-}
-
-.hero-gradient p {
-  font-size: 14px;
-  opacity: 0.9;
-  margin: 0 0 16px 0;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-}
-
-/* 进度卡片 */
-.progress-card {
-  background: var(--color-bg-card);
-  border-radius: var(--radius-lg);
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: var(--shadow-sm);
+/* 进度区域 */
+.progress-section {
+  margin-bottom: 24px;
 }
 
 .progress-header {
@@ -279,151 +232,132 @@ onUnmounted(() => {
 }
 
 .progress-label {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .streak-badge {
   font-size: 12px;
-  background: rgba(124, 176, 131, 0.15);
+  background: var(--color-accent-light);
   color: var(--color-accent);
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-radius: 12px;
 }
 
 .progress-value {
-  font-size: 36px;
-  font-weight: bold;
+  font-size: 48px;
+  font-weight: 700;
   color: var(--color-text);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+
+.progress-unit {
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.progress-bar {
+  height: 4px;
+  background: var(--color-bg-elevated);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: 2px;
+  transition: width 0.6s ease-out;
 }
 
 .progress-sub {
   font-size: 13px;
   color: var(--color-text-muted);
+}
+
+/* 开始学习按钮 */
+.start-btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 32px;
+  transition: all 0.2s ease;
+}
+
+.start-btn:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+/* 分隔标题 */
+.section-divider {
   margin-bottom: 12px;
 }
 
-.progress-bar {
-  background: var(--color-bg-elevated);
-  border-radius: 999px;
-  height: 8px;
-  overflow: hidden;
+.section-divider span {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
-.progress-fill {
-  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-secondary) 100%);
-  border-radius: 999px;
-  height: 100%;
-  transition: width 0.3s ease;
+/* 筛选标签 */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
 }
 
-/* 待复习卡片 */
-.review-prompt-card {
+.chip {
+  padding: 8px 16px;
+  background: var(--color-bg-card);
+  color: var(--color-text-secondary);
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.chip:active {
+  transform: scale(0.95);
+}
+
+.chip.active {
+  background: var(--color-accent);
+  color: white;
+}
+
+/* 待复习提示 */
+.review-hint {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 16px;
   background: var(--color-bg-card);
   border-radius: var(--radius-lg);
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: var(--shadow-sm);
-}
-
-.review-prompt-content {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.review-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  background: rgba(232, 217, 168, 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #7a6b4a;
-}
-
-.review-info h3 {
-  margin: 0;
-  font-size: 16px;
-  color: var(--color-text);
-}
-
-.review-info p {
-  margin: 4px 0 0 0;
-  font-size: 14px;
-  color: var(--color-text-secondary);
-}
-
-.btn-accent {
-  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-secondary) 100%);
-  color: white;
-  border: none;
-  box-shadow: 0 4px 12px rgba(124, 176, 131, 0.3);
-}
-
-.btn-accent:hover {
-  box-shadow: 0 6px 16px rgba(124, 176, 131, 0.4);
-}
-
-/* 功能入口卡片 */
-.features {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.feature-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  background: var(--color-bg-card);
-  border-radius: var(--radius-lg);
-  padding: 16px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: var(--shadow-sm);
+  margin-top: 16px;
 }
 
-.feature-card:hover {
-  box-shadow: var(--shadow-md);
-}
-
-.feature-card:active {
-  transform: scale(0.98);
-}
-
-.feature-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-md);
-  background: rgba(124, 176, 131, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-accent);
-}
-
-.feature-text {
-  flex: 1;
-}
-
-.feature-text h3 {
-  margin: 0 0 4px 0;
-  font-size: 16px;
+.review-count {
+  font-size: 14px;
   color: var(--color-text);
 }
 
-.feature-text p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--color-text-secondary);
-}
-
-.feature-arrow {
+.review-hint .el-icon {
   color: var(--color-text-muted);
 }
 </style>

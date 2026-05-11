@@ -2,13 +2,11 @@
   <div class="novels-page">
     <!-- 顶部导航栏 -->
     <header class="header">
-      <button class="header-btn">
+      <button class="header-btn" @click="$router.back()">
         <el-icon><ArrowLeft /></el-icon>
       </button>
       <h1 class="header-title">小说库</h1>
-      <button class="header-btn">
-        <el-icon><Setting /></el-icon>
-      </button>
+      <div class="header-spacer"></div>
     </header>
 
     <!-- 主内容区域 -->
@@ -24,17 +22,36 @@
         />
       </div>
 
-      <!-- 分类标签 -->
-      <div class="category-tags">
-        <span
-          v-for="cat in categories"
-          :key="cat.value"
-          class="category-tag"
-          :class="{ active: selectedCategory === cat.value }"
-          @click="selectedCategory = cat.value"
-        >
-          {{ cat.label }}
-        </span>
+      <!-- 考试级别筛选 -->
+      <div class="filter-section">
+        <span class="filter-label">考试</span>
+        <div class="filter-chips">
+          <span
+            v-for="exam in examFilters"
+            :key="exam.value"
+            class="chip"
+            :class="{ active: selectedExam === exam.value }"
+            @click="selectedExam = exam.value"
+          >
+            {{ exam.label }}
+          </span>
+        </div>
+      </div>
+
+      <!-- 题材筛选 -->
+      <div class="filter-section">
+        <span class="filter-label">题材</span>
+        <div class="filter-chips">
+          <span
+            v-for="genre in genreFilters"
+            :key="genre.value"
+            class="chip"
+            :class="{ active: selectedGenre === genre.value }"
+            @click="selectedGenre = genre.value"
+          >
+            {{ genre.label }}
+          </span>
+        </div>
       </div>
 
       <!-- 加载状态 -->
@@ -43,7 +60,7 @@
       </div>
 
       <!-- 小说列表 -->
-      <div v-else class="novel-list">
+      <div v-else-if="filteredNovels.length > 0" class="novel-list">
         <div
           v-for="novel in filteredNovels"
           :key="novel.id"
@@ -59,7 +76,6 @@
           <div class="novel-info">
             <h3 class="novel-title">{{ novel.title }}</h3>
             <p class="novel-author">{{ novel.author || '未知' }}</p>
-            <p class="novel-desc">{{ novel.description || '暂无描述' }}</p>
             <div class="novel-meta">
               <span class="novel-level" :class="'level-' + novel.difficulty_level">
                 {{ novel.difficulty_level }}
@@ -68,9 +84,10 @@
             </div>
           </div>
         </div>
-
-        <el-empty v-if="!filteredNovels.length" description="暂无小说" />
       </div>
+
+      <!-- 空状态 -->
+      <el-empty v-else description="暂无符合条件的小说" />
     </main>
   </div>
 </template>
@@ -79,22 +96,17 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { novelApi } from '../api/services'
+import { examFilters, genreFilters } from '../constants/filters'
 import { ElMessage } from 'element-plus'
-import { Search, ArrowLeft, Setting, Loading } from '@element-plus/icons-vue'
+import { Search, ArrowLeft, Loading } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
 const novels = ref([])
 const loading = ref(false)
 const searchQuery = ref('')
-const selectedCategory = ref('')
-
-const categories = [
-  { label: '全部', value: '' },
-  { label: '经典文学', value: 'classic' },
-  { label: '科幻小说', value: 'sci-fi' },
-  { label: '悬疑推理', value: 'mystery' }
-]
+const selectedExam = ref('')
+const selectedGenre = ref('')
 
 const gradients = [
   'linear-gradient(135deg, #7cb083 0%, #5d6b52 100%)',
@@ -112,8 +124,7 @@ const filteredNovels = computed(() => {
   return novels.value.filter(novel => {
     const matchSearch = !searchQuery.value ||
       novel.title.toLowerCase().includes(searchQuery.value.toLowerCase())
-    const matchCategory = !selectedCategory.value
-    return matchSearch && matchCategory
+    return matchSearch
   })
 })
 
@@ -154,12 +165,11 @@ onMounted(() => {
   align-items: center;
   padding: 12px 16px;
   background: var(--color-bg-card);
-  box-shadow: 0 2px 8px rgba(74, 86, 66, 0.08);
 }
 
 .header-title {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 600;
   color: var(--color-text);
   margin: 0;
 }
@@ -172,9 +182,13 @@ onMounted(() => {
   color: var(--color-text-secondary);
 }
 
+.header-spacer {
+  width: 36px;
+}
+
 /* 主内容区域 */
 .main-content {
-  padding: 16px;
+  padding: 20px 16px;
   padding-bottom: 100px;
 }
 
@@ -184,10 +198,9 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   background: var(--color-bg-card);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: 12px 16px;
-  margin-bottom: 16px;
-  box-shadow: var(--shadow-sm);
+  margin-bottom: 20px;
 }
 
 .search-input {
@@ -203,30 +216,43 @@ onMounted(() => {
   color: var(--color-text-muted);
 }
 
-/* 分类标签 */
-.category-tags {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 8px;
+/* 筛选区域 */
+.filter-section {
   margin-bottom: 16px;
 }
 
-.category-tag {
-  padding: 8px 16px;
-  border-radius: 20px;
-  font-size: 14px;
-  white-space: nowrap;
-  background: var(--color-bg-elevated);
+.filter-label {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 14px;
+  background: var(--color-bg-card);
   color: var(--color-text-secondary);
+  border-radius: 16px;
+  font-size: 13px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.category-tag.active {
+.chip:active {
+  transform: scale(0.95);
+}
+
+.chip.active {
   background: var(--color-accent);
   color: white;
-  box-shadow: 0 2px 8px rgba(124, 176, 131, 0.3);
 }
 
 /* 加载状态 */
@@ -252,13 +278,7 @@ onMounted(() => {
   border-radius: var(--radius-lg);
   padding: 16px;
   cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: var(--shadow-sm);
-}
-
-.novel-card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-4px);
+  transition: all 0.2s ease;
 }
 
 .novel-card:active {
@@ -266,44 +286,37 @@ onMounted(() => {
 }
 
 .novel-cover {
-  width: 80px;
-  height: 110px;
+  width: 72px;
+  height: 96px;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-  font-size: 28px;
-  font-weight: bold;
+  font-size: 24px;
+  font-weight: 600;
   flex-shrink: 0;
 }
 
 .novel-info {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .novel-title {
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 600;
   color: var(--color-text);
   margin: 0 0 4px 0;
 }
 
 .novel-author {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--color-text-secondary);
   margin: 0 0 8px 0;
-}
-
-.novel-desc {
-  font-size: 13px;
-  color: var(--color-text-muted);
-  margin: 0 0 8px 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .novel-meta {
@@ -313,13 +326,13 @@ onMounted(() => {
 }
 
 .novel-level {
-  font-size: 12px;
-  padding: 2px 8px;
-  border-radius: 8px;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
 }
 
 .level-A1, .level-A2 {
-  background: rgba(124, 176, 131, 0.15);
+  background: var(--color-accent-light);
   color: var(--color-accent);
 }
 
