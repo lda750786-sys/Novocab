@@ -1,4 +1,19 @@
-/* 主题4：春日森林 - 温暖自然风格 */
+/* 复古纸张配色 */
+:root {
+  --color-paper-bg: #f5f0e6;
+  --color-paper-card: #faf6ee;
+  --color-paper-edge: #e8dfd0;
+  --color-ink-primary: #1a1a1a;
+  --color-ink-secondary: #4a4a4a;
+  --color-ink-muted: #8a8a8a;
+  --color-ink-vocabulary: #c47d2c;
+  --color-gold: #d4a853;
+  --color-reading-bg: #f5f1eb;
+  --color-reading-accent: #c9a86c;
+  --color-reading-progress: #8b7355;
+}
+
+/* 春日森林 - 温暖自然风格 */
 :root {
   /* 主色系 - 温暖绿 */
   --color-primary: #5d6b52;

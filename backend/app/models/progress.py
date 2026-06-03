@@ -54,3 +54,21 @@ class ReadingProgress(Base):
     total_reading_time = Column(Integer, default=0)  # in seconds
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+
+class ChapterStats(Base):
+    """Track user's stats per chapter - paragraph count, vocab count, accuracy."""
+    __tablename__ = "chapter_stats"
+    __table_args__ = (
+        Index("ix_chapter_stats_user_chapter", "user_id", "novel_id", "chapter_id", unique=True),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    novel_id = Column(Integer, ForeignKey("novels.id"), nullable=False, index=True)
+    chapter_id = Column(Integer, nullable=False)
+    paragraph_count = Column(Integer, default=0)
+    vocab_count = Column(Integer, default=0)
+    accuracy = Column(Integer, nullable=True)  # Last practice accuracy (0-100)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

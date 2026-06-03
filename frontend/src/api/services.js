@@ -65,6 +65,17 @@ export const progressApi = {
   }
 }
 
+export const chapterStatsApi = {
+  get(novelId, chapterId) {
+    const userId = localStorage.getItem('user_id')
+    return api.get(`/users/${userId}/chapter-stats/${novelId}/${chapterId}`)
+  },
+  update(novelId, chapterId, data) {
+    const userId = localStorage.getItem('user_id')
+    return api.put(`/users/${userId}/chapter-stats/${novelId}/${chapterId}`, data)
+  }
+}
+
 export const reviewApi = {
   getDueReviews() {
     const userId = localStorage.getItem('user_id')

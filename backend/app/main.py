@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import settings
 from app.db.database import engine
 from app.db.base import Base
-from app.routes import auth, novels, words, vocabulary, review
+from app.routes import auth, novels, words, vocabulary, review  # , chapter_stats
 from app.utils.exceptions import APIException
 
 # Create database tables
@@ -49,6 +49,7 @@ app.include_router(novels.router, prefix=settings.API_V1_PREFIX)
 app.include_router(words.router, prefix=settings.API_V1_PREFIX)
 app.include_router(vocabulary.router, prefix=settings.API_V1_PREFIX)
 app.include_router(review.router, prefix=settings.API_V1_PREFIX)
+# app.include_router(chapter_stats.router, prefix=settings.API_V1_PREFIX)
 
 
 @app.get("/")

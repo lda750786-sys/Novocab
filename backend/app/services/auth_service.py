@@ -12,12 +12,21 @@ def create_user(db: Session, user_create: UserCreate) -> User:
     existing_user = db.query(User).filter(
         (User.email == user_create.email) | (User.username == user_create.username)
     ).first()
-    
+
     if existing_user:
         raise ConflictException("Email or username already registered")
-    
+
     # Create user
     hashed_password = hash_password(user_create.password)
+    db_user = User(
+        email=user_create.email,
+        username=user_create.username,
+        hashed_password=hashed_password
+    )
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
     db_user = User(
         email=user_create.email,
         username=user_create.username,

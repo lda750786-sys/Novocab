@@ -1,7 +1,4 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../views/Home.vue'
-import Login from '../views/Login.vue'
-import Register from '../views/Register.vue'
 import Novels from '../views/Novels.vue'
 import NovelDetail from '../views/NovelDetail.vue'
 import Reading from '../views/Reading.vue'
@@ -9,14 +6,18 @@ import Vocabulary from '../views/Vocabulary.vue'
 import Profile from '../views/Profile.vue'
 import Review from '../views/Review.vue'
 import ReviewHistory from '../views/ReviewHistory.vue'
+import Practice from '../views/Practice.vue'
+import Login from '../views/Login.vue'
+import Register from '../views/Register.vue'
 
 const routes = [
-  { path: '/', name: 'Home', component: Home },
+  { path: '/', name: 'Novels', component: Novels },
   { path: '/login', name: 'Login', component: Login },
   { path: '/register', name: 'Register', component: Register },
   { path: '/novels', name: 'Novels', component: Novels },
   { path: '/novels/:id', name: 'NovelDetail', component: NovelDetail },
   { path: '/read/:novelId/:chapterId', name: 'Reading', component: Reading },
+  { path: '/practice/:novelId/:chapterId', name: 'Practice', component: Practice },
   { path: '/vocabulary', name: 'Vocabulary', component: Vocabulary },
   { path: '/profile', name: 'Profile', component: Profile },
   { path: '/review', name: 'Review', component: Review },
@@ -30,7 +31,7 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('access_token')
-  const publicPages = ['/login', '/register', '/']
+  const publicPages = ['/login', '/register', '/', '/novels']
 
   if (!publicPages.includes(to.path) && !token) {
     next('/login')

@@ -1,332 +1,468 @@
 <template>
   <div class="reading-page">
-    <div class="reading-header">
-      <el-page-header @back="goBack" :content="chapter?.title || '阅读'" />
-      <div class="header-actions">
-        <el-button @click="showVocabDialog = true">
-          <el-icon><Collection /></el-icon>
-          生词本
-        </el-button>
-      </div>
-    </div>
-
-    <div class="reading-content" v-if="chapter" ref="contentRef">
-      <div class="chapter-title">{{ chapter.title }}</div>
-      <div class="chapter-text" v-html="highlightedContent"></div>
-    </div>
-
-    <div class="reading-footer">
-      <el-button @click="prevChapter" :disabled="!hasPrevChapter">
+    <!-- 顶部导航 -->
+    <header class="header">
+      <button class="header-btn" @click="$router.back()">
         <el-icon><ArrowLeft /></el-icon>
-        上一章
-      </el-button>
-      <span class="chapter-info">第 {{ chapter?.chapter_number }} / {{ totalChapters }} 章</span>
-      <el-button @click="nextChapter" :disabled="!hasNextChapter">
-        下一章
-        <el-icon><ArrowRight /></el-icon>
-      </el-button>
+      </button>
+      <h1 class="header-title">{{ chapter?.title || '阅读' }}</h1>
+      <div class="header-spacer"></div>
+    </header>
+
+    <!-- 加载状态 -->
+    <div v-if="loading" class="loading-state">
+      <el-icon class="is-loading" size="32"><Loading /></el-icon>
     </div>
 
-    <el-dialog v-model="showVocabDialog" title="查询单词" width="500px">
-      <el-input
-        v-model="wordQuery"
-        placeholder="输入或点击文中单词查询"
-        @keyup.enter="searchWord"
-        clearable
-      />
-      <el-button type="primary" @click="searchWord" style="margin-top: 12px">
-        查询
-      </el-button>
-
-      <div v-if="wordResult" class="word-result">
-        <h3>{{ wordResult.word }}</h3>
-        <p class="pronunciation">{{ wordResult.pronunciation }}</p>
-        <p class="definition">{{ wordResult.definition }}</p>
-        <div class="examples" v-if="wordResult.examples?.length">
-          <h4>例句:</h4>
-          <p v-for="(ex, i) in wordResult.examples" :key="i">{{ ex }}</p>
-        </div>
-        <el-button
-          type="primary"
-          @click="addToVocabulary"
-          :disabled="wordInVocab"
-          style="margin-top: 12px"
-        >
-          {{ wordInVocab ? '已添加' : '添加到生词本' }}
-        </el-button>
+    <!-- 阅读内容 -->
+    <main v-else-if="chapter" class="main-content">
+      <!-- 章节标题 -->
+      <div class="chapter-header">
+        <p class="chapter-number">CHAPTER {{ chapter.chapter_order || '' }}</p>
+        <h1 class="chapter-title">{{ chapter.title }}</h1>
       </div>
-    </el-dialog>
+
+      <!-- 中英对照段落 -->
+      <div
+        v-for="(para, index) in paragraphs"
+        :key="index"
+        class="passage-block"
+      >
+        <p class="text-en" v-html="highlightText(para.en)"></p>
+        <p class="text-cn">{{ para.cn }}</p>
+      </div>
+
+      <!-- 开始练习 -->
+      <button class="practice-btn" @click="startPractice">
+        <el-icon><VideoPlay /></el-icon>
+        开始练习
+      </button>
+
+      <!-- 重点词汇 -->
+      <div class="vocab-section">
+        <h3 class="vocab-title">
+          <el-icon><Reading /></el-icon>
+          重点词汇
+        </h3>
+        <div class="vocab-grid">
+          <div
+            v-for="word in chapter.words"
+            :key="word.english"
+            class="vocab-card"
+          >
+            <div class="vocab-card-header">
+              <span class="word-en">{{ word.english }}</span>
+              <button class="audio-btn" @click="playAudio(word.english)">
+                <el-icon><VideoPlay /></el-icon>
+              </button>
+            </div>
+            <span class="word-cn">{{ word.chinese }}</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+      <button class="nav-btn" @click="prevChapter" :disabled="!canPrev">
+        <el-icon><ArrowLeft /></el-icon>
+        <span>上一章</span>
+      </button>
+      <div class="nav-progress">
+        <span class="progress-text">{{ currentChapter }} / {{ totalChapters }}</span>
+        <div class="progress-bar">
+          <div class="progress-fill" :style="{ width: progressPercent + '%' }"></div>
+        </div>
+      </div>
+      <button class="nav-btn" @click="nextChapter" :disabled="!canNext">
+        <span>下一章</span>
+        <el-icon><ArrowRight /></el-icon>
+      </button>
+    </nav>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { novelApi, wordApi, vocabularyApi, progressApi } from '../api/services'
+import { novelApi } from '../api/services'
 import { ElMessage } from 'element-plus'
-import { Collection, ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
+import { ArrowLeft, ArrowRight, Loading, VideoPlay, Reading } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
 
 const chapter = ref(null)
-const chapters = ref([])
-const contentRef = ref(null)
 const loading = ref(false)
+const currentChapter = ref(1)
+const totalChapters = ref(1)
 
-// 用户词汇表（用于高亮）
-const userVocabWords = ref(new Set())
-const selectedText = ref('')
+const canPrev = computed(() => currentChapter.value > 1)
+const canNext = computed(() => currentChapter.value < totalChapters.value)
+const progressPercent = computed(() => (currentChapter.value / totalChapters.value) * 100)
 
-const showVocabDialog = ref(false)
-const wordQuery = ref('')
-const wordResult = ref(null)
-const wordInVocab = ref(false)
-
-const highlightedContent = computed(() => {
-  if (!chapter.value?.content) return ''
-
-  let text = chapter.value.content
-
-  // 高亮用户已学单词
-  if (userVocabWords.value.size > 0) {
-    // 将文本分割成单词和标点符号
-    text = text.replace(/([a-zA-Z]+)/g, (match) => {
-      const lowerWord = match.toLowerCase()
-      if (userVocabWords.value.has(lowerWord)) {
-        return `<span class="word-known" title="已掌握">${match}</span>`
-      }
-      return match
-    })
+// 将内容解析为中英对照段落（支持新旧格式）
+const paragraphs = computed(() => {
+  // 新格式：paragraphs 数组
+  if (chapter.value?.paragraphs && Array.isArray(chapter.value.paragraphs)) {
+    return chapter.value.paragraphs.map(p => ({
+      en: p.english?.replace(/\*\*(.+?)\*\*/g, '<span class="vocab-inline" data-word="$1">$1</span>') || '',
+      cn: p.chinese || ''
+    }))
   }
+  // 旧格式：content_en / content_zh 字符串
+  if (!chapter.value?.content_en || !chapter.value?.content_zh) return []
 
-  return text
+  const enParas = chapter.value.content_en.split('\n').filter(p => p.trim())
+  const zhParas = chapter.value.content_zh.split('\n').filter(p => p.trim())
+
+  return enParas.map((en, i) => ({
+    en: en.replace(/\*\*(.+?)\*\*/g, '<span class="vocab-inline" data-word="$1">$1</span>'),
+    cn: zhParas[i] || ''
+  }))
 })
 
-const hasPrevChapter = computed(() => chapter.value?.chapter_number > 1)
-const hasNextChapter = computed(() => chapter.value?.chapter_number < chapters.value.length)
-const totalChapters = computed(() => chapters.value.length)
+// 高亮英文重点词汇
+const highlightText = (text) => {
+  if (!chapter.value?.words) return text
+  let result = text
+  chapter.value.words.forEach(w => {
+    const regex = new RegExp(`\\b(${w.english})\\b`, 'gi')
+    result = result.replace(regex, `<span class="vocab-inline" data-word="${w.english}">$1</span>`)
+  })
+  return result
+}
 
 const fetchChapter = async () => {
   loading.value = true
   try {
-    const { novelId, chapterId } = route.params
+    const novelId = route.params.novelId
+    const chapterId = route.params.chapterId
     const res = await novelApi.getChapter(novelId, chapterId)
     chapter.value = res.data
-
-    // 更新阅读进度
-    await progressApi.update(novelId, {
-      current_chapter: chapter.value.chapter_number,
-      last_position: 0
-    })
+    if (route.query.accuracy) {
+      accuracy.value = parseInt(route.query.accuracy)
+    }
+    // 获取章节列表以计算进度
+    const listRes = await novelApi.getChapterList(novelId)
+    totalChapters.value = listRes.data?.length || 1
+    currentChapter.value = chapter.value.chapter_order || 1
   } catch (error) {
-    ElMessage.error('获取章节失败')
+    ElMessage.error('获取章节详情失败')
   } finally {
     loading.value = false
   }
 }
 
-const fetchChapters = async () => {
-  try {
-    const novelId = route.params.novelId
-    const res = await novelApi.getChapters(novelId)
-    chapters.value = res.data
-  } catch (error) {
-    console.error('获取章节列表失败')
-  }
+const accuracy = ref(null)
+
+const playAudio = (word) => {
+  const audioUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(word)}&type=1`
+  const audio = new Audio(audioUrl)
+  audio.play().catch(() => {
+    ElMessage.warning('播放失败')
+  })
 }
 
-const goBack = () => {
-  router.push(`/novels/${route.params.novelId}`)
+const startPractice = () => {
+  const novelId = route.params.novelId
+  const chapterId = route.params.chapterId
+  router.push(`/practice/${novelId}/${chapterId}`)
 }
 
-const prevChapter = async () => {
-  if (!hasPrevChapter.value) return
-  const prevChapterData = chapters.value.find(c => c.chapter_number === chapter.value.chapter_number - 1)
-  if (prevChapterData) {
-    router.push(`/read/${route.params.novelId}/${prevChapterData.id}`)
-  }
+const prevChapter = () => {
+  if (!canPrev.value) return
+  // TODO: 导航到上一章
+  ElMessage.info('上一章')
 }
 
-const nextChapter = async () => {
-  if (!hasNextChapter.value) {
-    ElMessage.success('恭喜完成本书!')
-    return
-  }
-  const nextChapterData = chapters.value.find(c => c.chapter_number === chapter.value.chapter_number + 1)
-  if (nextChapterData) {
-    router.push(`/read/${route.params.novelId}/${nextChapterData.id}`)
-  }
-}
-
-const searchWord = async () => {
-  if (!wordQuery.value) return
-  try {
-    const res = await wordApi.search(wordQuery.value)
-    if (res.data.length > 0) {
-      wordResult.value = res.data[0]
-      // 检查是否已在生词本
-      checkWordInVocab(wordResult.value.id)
-    } else {
-      wordResult.value = null
-      ElMessage.info('未找到该单词')
-    }
-  } catch (error) {
-    ElMessage.error('查询失败')
-  }
-}
-
-const checkWordInVocab = async (wordId) => {
-  try {
-    const userId = localStorage.getItem('user_id')
-    const res = await vocabularyApi.getVocabulary(userId)
-    wordInVocab.value = res.data.some(v => v.word_id === wordId)
-  } catch (error) {
-    wordInVocab.value = false
-  }
-}
-
-// 获取用户词汇表用于高亮
-const fetchUserVocabulary = async () => {
-  try {
-    const userId = localStorage.getItem('user_id')
-    const res = await vocabularyApi.getVocabulary(userId, { limit: 1000 })
-    // 只高亮已掌握的单词
-    userVocabWords.value = new Set(
-      res.data
-        .filter(v => v.status === 'mastered')
-        .map(v => v.word?.word?.toLowerCase())
-        .filter(Boolean)
-    )
-  } catch (error) {
-    console.error('获取用户词汇失败', error)
-  }
-}
-
-const addToVocabulary = async () => {
-  if (!wordResult.value) return
-  try {
-    const userId = localStorage.getItem('user_id')
-    await vocabularyApi.addWord(userId, {
-      word_id: wordResult.value.id,
-      status: 'learning'
-    })
-    wordInVocab.value = true
-    ElMessage.success('已添加到生词本')
-  } catch (error) {
-    if (error.response?.status === 409) {
-      ElMessage.info('该单词已在生词本中')
-    } else {
-      ElMessage.error('添加失败')
-    }
-  }
+const nextChapter = () => {
+  if (!canNext.value) return
+  // TODO: 导航到下一章
+  ElMessage.info('下一章')
 }
 
 onMounted(() => {
   fetchChapter()
-  fetchChapters()
-  fetchUserVocabulary()
 })
 </script>
 
 <style scoped>
 .reading-page {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  background: var(--color-bg);
+  min-height: 100vh;
+  background: var(--color-paper-bg);
+  padding-bottom: 80px;
 }
 
-.reading-header {
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-card);
-  border-bottom: 1px solid var(--color-bg-elevated);
+  padding: 12px 16px;
+  background: linear-gradient(to bottom, var(--color-paper-bg) 60%, transparent);
 }
 
-.reading-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--spacing-lg);
-  max-width: 800px;
-  margin: 0 auto;
-  background: var(--color-bg-card);
-  box-shadow: var(--shadow-sm);
+.header-title {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+  margin: 0;
 }
 
-.chapter-title {
-  font-size: 24px;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: var(--spacing-md);
-  padding-bottom: var(--spacing-md);
-  border-bottom: 2px solid var(--color-accent);
-  color: var(--color-primary);
-}
-
-.chapter-text {
-  font-size: 18px;
-  line-height: 2;
-  text-align: justify;
-  color: var(--color-text);
-}
-
-.chapter-text :deep(.word-known) {
-  background-color: rgba(124, 176, 131, 0.15);
-  border-radius: 3px;
-  padding: 0 2px;
+.header-btn {
+  background: none;
+  border: none;
+  padding: 8px;
   cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.chapter-text :deep(.word-known:hover) {
-  background-color: rgba(124, 176, 131, 0.3);
-}
-
-.reading-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-bg-card);
-  border-top: 1px solid var(--color-bg-elevated);
-}
-
-.chapter-info {
-  color: var(--color-text-secondary);
-}
-
-.word-result {
-  margin-top: var(--spacing-md);
-  padding: var(--spacing-md);
-  background: var(--color-bg-elevated);
+  color: var(--color-ink-secondary);
   border-radius: var(--radius-md);
 }
 
-.word-result h3 {
-  margin: 0 0 var(--spacing-xs) 0;
-  color: var(--color-accent);
+.header-btn:hover {
+  background: var(--color-paper-edge);
 }
 
-.pronunciation {
-  color: var(--color-text-muted);
-  margin-bottom: var(--spacing-xs);
+.header-spacer {
+  width: 36px;
 }
 
-.definition {
-  margin-bottom: var(--spacing-sm);
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 50vh;
+  color: var(--color-ink-muted);
 }
 
-.examples h4 {
-  margin: 0 0 var(--spacing-xs) 0;
-  color: var(--color-text-secondary);
+.main-content {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 20px;
 }
 
-.examples p {
-  margin: var(--spacing-xs) 0;
+/* 章节标题 */
+.chapter-header {
+  text-align: center;
+  margin-bottom: 24px;
+  padding-top: 10px;
+}
+
+.chapter-number {
+  font-size: 11px;
+  color: var(--color-ink-muted);
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.chapter-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  letter-spacing: 2px;
+}
+
+/* 中英对照段落 */
+.passage-block {
+  margin-bottom: 20px;
+}
+
+.text-en {
+  font-family: 'Source Serif 4', 'EB Garamond', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--color-ink-primary);
+  text-align: justify;
+  margin-bottom: 10px;
+}
+
+.text-en :deep(.vocab-inline) {
+  color: var(--color-ink-vocabulary);
+  border-bottom: 1px dashed var(--color-gold);
+  cursor: pointer;
+}
+
+.text-en :deep(.vocab-inline):hover {
+  background: rgba(212, 168, 83, 0.15);
+  border-radius: 2px;
+}
+
+.text-cn {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--color-ink-secondary);
+  text-align: justify;
+}
+
+/* 开始练习按钮 */
+.practice-btn {
+  width: 100%;
+  padding: 15px;
+  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-ink-vocabulary) 100%);
+  color: white;
+  border: none;
+  border-radius: var(--radius-lg);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 28px 0;
+  box-shadow: 0 4px 16px rgba(196, 125, 44, 0.3);
+  transition: all 0.2s ease;
+}
+
+.practice-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(196, 125, 44, 0.4);
+}
+
+.practice-btn:active {
+  transform: scale(0.98);
+}
+
+/* 重点词汇 */
+.vocab-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-paper-edge);
+}
+
+.vocab-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vocab-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.vocab-card {
+  background: var(--color-paper-card);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vocab-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.word-en {
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 15px;
   font-style: italic;
-  color: var(--color-text-secondary);
+  color: var(--color-ink-vocabulary);
+}
+
+.audio-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-gold);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.audio-btn:hover {
+  transform: scale(1.08);
+  background: var(--color-ink-vocabulary);
+}
+
+.word-cn {
+  font-size: 12px;
+  color: var(--color-ink-secondary);
+  flex: 1;
+  text-align: right;
+}
+
+/* 底部导航 */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0));
+  background: var(--color-paper-bg);
+  border-top: 1px solid var(--color-paper-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 90;
+}
+
+.nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 14px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-ink-muted);
+  font-size: 10px;
+  border-radius: var(--radius-md);
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: var(--color-paper-edge);
+  color: var(--color-ink-secondary);
+}
+
+.nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.nav-progress {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress-text {
+  font-size: 11px;
+  color: var(--color-ink-muted);
+}
+
+.progress-bar {
+  width: 100px;
+  height: 2px;
+  background: var(--color-paper-edge);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--color-gold);
+  border-radius: 1px;
+  transition: width 0.3s ease;
 }
 </style>

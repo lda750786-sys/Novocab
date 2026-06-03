@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小说库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --color-bg: #f5f1eb;
+      --color-bg-card: #ffffff;
+      --color-text: #2d2a26;
+      --color-text-secondary: #6b6560;
+      --color-text-muted: #9c9790;
+      --color-primary: #8b7355;
+      --color-reading-accent: #c9a86c;
+      --color-reading-progress: #8b7355;
+      --radius-lg: 0.75rem;
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    .card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .filter-chip {
+      padding: 8px 16px;
+      background: #fff;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid #e5e2dd;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: #2d2a26;
+      color: #fff;
+      border-color: #2d2a26;
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .scroll-x::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Carousel Styles */
+    .carousel-track {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 8px 0 16px;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel-card {
+      flex: 0 0 calc(100vw - 64px);
+      max-width: 320px;
+      scroll-snap-align: center;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .carousel-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .carousel-cover-wrapper {
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      background: linear-gradient(180deg, #faf8f5 0%, #f5f1eb 100%);
+    }
+
+    .carousel-cover {
+      width: 120px;
+      height: 160px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .cover-letter {
+      color: white;
+      font-size: 48px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .carousel-info {
+      padding: 16px;
+      background: white;
+    }
+
+    .carousel-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-text);
+      margin: 0 0 4px 0;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .carousel-author {
+      font-size: 13px;
+      color: #9c9790;
+      margin: 0 0 12px 0;
+      text-align: center;
+    }
+
+    .carousel-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: #e5e2dd;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8b7355 0%, #c9a86c 100%);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8b7355;
+      min-width: 36px;
+    }
+
+    .carousel-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 8px;
+    }
+
+    .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e5e2dd;
+      transition: all 0.3s ease;
+    }
+
+    .indicator.active {
+      width: 24px;
+      border-radius: 4px;
+      background: #8b7355;
+    }
+
+    .section-title {
+      font-family: 'Merriweather', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin: 0 0 16px 0;
+    }
+
+    .section-icon {
+      display: inline-block;
+      margin-right: 8px;
+    }
+
+    /* Recommend Card */
+    .recommend-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      display: flex;
+      gap: 16px;
+    }
+
+    .recommend-card:hover {
+      transform: scale(0.98);
+    }
+
+    .recommend-cover {
+      width: 64px;
+      height: 80px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .recommend-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .recommend-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-text);
+      margin: 0 0 4px 0;
+    }
+
+    .recommend-meta {
+      font-size: 12px;
+      color: #6b6560;
+      margin: 0 0 8px 0;
+    }
+
+    .recommend-tags {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #f5f1eb;
+      color: #6b6560;
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-md mx-auto min-h-screen pb-20">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-[#f5f1eb] px-4 py-4">
+      <h1 class="text-center text-xl font-semibold" style="font-family: 'Merriweather', serif;">小说库</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 pt-2">
+      <!-- Search Bar -->
+      <div class="card flex items-center gap-3 px-4 py-3 mb-4">
+        <i data-lucide="search" class="w-5 h-5" style="color: #9c9790;"></i>
+        <input
+          type="text"
+          placeholder="搜索小说..."
+          class="flex-1 bg-transparent outline-none text-sm"
+        />
+        <button class="p-2 rounded-full hover:bg-gray-100 transition">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5" style="color: #6b6560;"></i>
+        </button>
+      </div>
+
+      <!-- Currently Reading Section -->
+      <section class="mb-6">
+        <h2 class="section-title">
+          <span class="section-icon">📖</span>正在阅读
+        </h2>
+        <div class="carousel-track" id="carouselTrack">
+          <!-- Carousel Card 1 -->
+          <div class="carousel-card">
+            <div class="carousel-cover-wrapper">
+              <div class="carousel-cover" style="background: linear-gradient(135deg, #7cb083 0%, #5d6b52 100%);">
+                <span class="cover-letter">T</span>
+              </div>
+            </div>
+            <div class="carousel-info">
+              <h3 class="carousel-title">The Admission Trap</h3>
+              <p class="carousel-author">Anson</p>
+              <div class="carousel-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 45%;"></div>
+                </div>
+                <span class="progress-text">45%</span>
+              </div>
+            </div>
+          </div>
+          <!-- Carousel Card 2 -->
+          <div class="carousel-card">
+            <div class="carousel-cover-wrapper">
+              <div class="carousel-cover" style="background: linear-gradient(135deg, #c9a86c 0%, #8b7355 100%);">
+                <span class="cover-letter">T</span>
+              </div>
+            </div>
+            <div class="carousel-info">
+              <h3 class="carousel-title">The Designed Heir</h3>
+              <p class="carousel-author">Anson</p>
+              <div class="carousel-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 20%;"></div>
+                </div>
+                <span class="progress-text">20%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="carousel-indicators">
+          <span class="indicator active"></span>
+          <span class="indicator"></span>
+        </div>
+      </section>
+
+      <!-- Recommended Section -->
+      <section>
+        <h2 class="section-title">
+          <span class="section-icon">⭐</span>推荐阅读
+        </h2>
+        <div class="flex flex-col gap-3">
+          <!-- Recommend Card 1 -->
+          <div class="recommend-card card flex gap-4">
+            <div class="w-16 h-20 rounded-lg flex items-center justify-center text-white font-bold text-lg flex-shrink-0" style="background: linear-gradient(135deg, #7cb083 0%, #5d6b52 100%);">
+              T
+            </div>
+            <div class="flex-1 py-1">
+              <h3 class="font-semibold text-base">The Admission Trap</h3>
+              <p class="text-xs text-[#6b6560] mt-1">Anson · B1 · 55词</p>
+              <div class="flex gap-2 mt-2">
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">专四</span>
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">阅读</span>
+              </div>
+            </div>
+          </div>
+          <!-- Recommend Card 2 -->
+          <div class="recommend-card card flex gap-4">
+            <div class="w-16 h-20 rounded-lg flex items-center justify-center text-white font-bold text-lg flex-shrink-0" style="background: linear-gradient(135deg, #a8c4b8 0%, #7cb083 100%);">
+              E
+            </div>
+            <div class="flex-1 py-1">
+              <h3 class="font-semibold text-base">English Vocabulary</h3>
+              <p class="text-xs text-[#6b6560] mt-1">Unknown · A2 · 120词</p>
+              <div class="flex gap-2 mt-2">
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">CET-4</span>
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">词汇</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    // Simple carousel scroll handling for indicators
+    const track = document.getElementById('carouselTrack');
+    const indicators = document.querySelectorAll('.indicator');
+
+    if (track && indicators.length > 0) {
+      track.addEventListener('scroll', () => {
+        const scrollLeft = track.scrollLeft;
+        const cardWidth = track.querySelector('.carousel-card').offsetWidth + 16; // card width + gap
+        const activeIndex = Math.round(scrollLeft / cardWidth);
+        indicators.forEach((ind, i) => {
+          ind.classList.toggle('active', i === activeIndex);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

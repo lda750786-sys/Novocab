@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>小说阅读 - 复古纸张风格</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="reading_paper_theme.css">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 0; min-height: 100vh; }
+    html, body { overflow-x: hidden; }
+  </style>
+</head>
+<body class="reading-bg">
+
+  <!-- 顶部导航 -->
+  <nav class="reading-nav-top">
+    <button class="p-2 rounded-full hover:bg-black/5 active:scale-95 transition-transform" onclick="toggleMenu()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <span class="nav-title">第三章 命运的相遇</span>
+    <div class="flex gap-2">
+      <button class="p-2 rounded-full hover:bg-black/5 active:scale-95 transition-transform" onclick="toggleFontSize()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <text x="4" y="18" font-size="14" fill="currentColor" stroke="none" font-family="serif">Aa</text>
+        </svg>
+      </button>
+      <button class="p-2 rounded-full hover:bg-black/5 active:scale-95 transition-transform" onclick="playAudio()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          <line x1="12" y1="19" x2="12" y2="23"/>
+        </svg>
+      </button>
+      <button class="p-2 rounded-full hover:bg-black/5 active:scale-95 transition-transform" id="bookmarkBtn" onclick="toggleBookmark()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- 阅读内容区域 -->
+  <main class="paper-container pb-24 pt-4">
+    <div class="paper-page p-8 md:p-12 relative page-enter" id="paperPage">
+      <!-- 书签丝带 -->
+      <div class="bookmark-ribbon" id="bookmarkRibbon"></div>
+
+      <!-- 装订线 -->
+      <div class="book-spine"></div>
+
+      <!-- 纸张卷角 -->
+      <div class="paper-curl-top-right"></div>
+      <div class="paper-curl-bottom-left"></div>
+
+      <!-- 章节标题 -->
+      <h1 class="chapter-title">第三章 命运的相遇</h1>
+
+      <!-- 英文原文 -->
+      <div class="reading-content">
+        <p class="text-english mb-6">
+          The sky above the port was the color of television, tuned to a dead channel. It was a bright cold day in April, and the clocks were striking thirteen. Winston Smith, his chin nuzzled into his breast in an effort to escape the vile wind, slipped quickly through the glass doors of Victory Mansions, though not quickly enough to prevent a swirl of gritty dust from entering along with him.
+        </p>
+
+        <!-- 中英对照词汇 -->
+        <div class="mb-6">
+          <p class="text-chinese">
+            港口上空的天际线呈现出一种<span class="vocabulary-highlight" data-word="电视频道的静电色">television tuned to a dead channel</span>。那是四月里一个晴朗寒冷的日子，钟敲了十三下。温斯顿·史密斯把下巴埋进胸口，试图躲避那股邪恶的风，他飞快地穿过胜利大厦的玻璃门，但还是没能阻止一股带着沙尘的风跟着他飘进来。
+          </p>
+        </div>
+
+        <p class="text-english mb-6">
+          The hallway smelt of boiled cabbage and old rag mats. At one end of it a coloured poster, too large for indoor display, had been tacked to the wall. It depicted simply an enormous face, more than a metre wide: the face of a man of about forty-five, with a heavy black moustache and ruggedly handsome features.
+        </p>
+
+        <div class="mb-6">
+          <p class="text-chinese">
+            走廊里弥漫着煮卷心菜和旧地席的气味。在走廊的一头墙上贴着一张过大的彩色宣传画，不太适合室内张贴，但还是被钉在了那里。画上只有一张巨大的脸，宽超过一米：一个大约四十五岁的男人的脸，留着浓重的黑色胡须，面容粗犷而英俊。
+          </p>
+        </div>
+
+        <p class="text-english mb-6">
+          Winston made for the stairs. It was no use trying the lift. Even at the best of times it was seldom working, and today the electricity was cut off during daylight hours. Part of the route was dark; the emergency lighting had failed some time ago.
+        </p>
+
+        <div class="mb-6">
+          <p class="text-chinese">
+            温斯顿朝楼梯走去。现在想用电梯毫无用处。即使在最好的时候，电梯也几乎从不运转，而今天在白天干脆停电了。有一段路程是黑的，紧急照明灯早些时候就坏了。
+          </p>
+        </div>
+      </div>
+
+      <!-- 重点词汇列表 -->
+      <div class="vocabulary-list mt-8">
+        <h3 class="text-sm font-medium text-amber-800 mb-3 flex items-center gap-2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+          </svg>
+          本章重点词汇
+        </h3>
+
+        <div class="vocabulary-item">
+          <span class="vocabulary-word">vile</span>
+          <span class="vocabulary-meaning">adj. 邪恶的；可恶的</span>
+          <button class="vocabulary-audio" onclick="speakWord('vile')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="white" stroke-width="2"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="vocabulary-item">
+          <span class="vocabulary-word">nuzzle</span>
+          <span class="vocabulary-meaning">v. 紧贴；用鼻子蹭</span>
+          <button class="vocabulary-audio" onclick="speakWord('nuzzle')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="white" stroke-width="2"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="vocabulary-item">
+          <span class="vocabulary-word">swirl</span>
+          <span class="vocabulary-meaning">n. 漩涡；旋动</span>
+          <button class="vocabulary-audio" onclick="speakWord('swirl')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="white" stroke-width="2"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="vocabulary-item">
+          <span class="vocabulary-word">tack</span>
+          <span class="vocabulary-meaning">v. 钉住；贴上</span>
+          <button class="vocabulary-audio" onclick="speakWord('tack')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="white" stroke-width="2"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="vocabulary-item">
+          <span class="vocabulary-word">ruggedly</span>
+          <span class="vocabulary-meaning">adv. 粗犷地；崎岖地</span>
+          <button class="vocabulary-audio" onclick="speakWord('ruggedly')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="white">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="white" stroke-width="2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 页码 -->
+      <div class="page-number">42</div>
+    </div>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="reading-nav-bottom">
+    <button class="nav-btn" onclick="prevPage()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      上一章
+    </button>
+
+    <div class="reading-progress">
+      <div class="dots">
+        <span class="dot"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+
+    <button class="nav-btn" onclick="nextPage()">
+      下一章
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+    </button>
+  </nav>
+
+  <script>
+    // 朗读单词
+    function speakWord(word) {
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.8;
+      speechSynthesis.speak(utterance);
+    }
+
+    // 朗读全文
+    function playAudio() {
+      const text = document.querySelector('.reading-content').innerText;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.85;
+      speechSynthesis.speak(utterance);
+    }
+
+    // 书签切换
+    function toggleBookmark() {
+      const ribbon = document.getElementById('bookmarkRibbon');
+      const btn = document.getElementById('bookmarkBtn');
+      ribbon.classList.toggle('active');
+      btn.classList.toggle('text-amber-600');
+    }
+
+    // 翻页效果
+    function nextPage() {
+      const page = document.getElementById('paperPage');
+      page.classList.remove('page-enter');
+      page.classList.add('page-exit');
+      setTimeout(() => {
+        page.classList.remove('page-exit');
+        page.classList.add('page-enter');
+      }, 400);
+    }
+
+    function prevPage() {
+      const page = document.getElementById('paperPage');
+      page.classList.remove('page-enter');
+      page.style.animation = 'none';
+      page.offsetHeight;
+      page.style.animation = 'pageFlipIn 400ms ease-out';
+      page.classList.add('page-enter');
+    }
+
+    // 字体大小切换
+    let fontSizeIndex = 0;
+    const fontSizes = ['18px', '20px', '22px', '16px'];
+    function toggleFontSize() {
+      fontSizeIndex = (fontSizeIndex + 1) % fontSizes.length;
+      document.documentElement.style.setProperty('--font-body-size', fontSizes[fontSizeIndex]);
+    }
+
+    // 菜单
+    function toggleMenu() {
+      alert('菜单：章节列表 / 书签 / 设置');
+    }
+  </script>
+
+  <!-- 触摸滑动翻页 -->
+  <script>
+    let startX = 0;
+    let startY = 0;
+    const paper = document.getElementById('paperPage');
+
+    paper.addEventListener('touchstart', (e) => {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    paper.addEventListener('touchend', (e) => {
+      const endX = e.changedTouches[0].clientX;
+      const endY = e.changedTouches[0].clientY;
+      const diffX = startX - endX;
+      const diffY = startY - endY;
+
+      if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 50) {
+        if (diffX > 0) {
+          nextPage();
+        } else {
+          prevPage();
+        }
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>

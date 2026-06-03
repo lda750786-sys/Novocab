@@ -16,6 +16,12 @@ import BottomNav from './components/BottomNav.vue'
   box-sizing: border-box;
 }
 
+html, body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -24,11 +30,12 @@ body {
 }
 
 #app {
-  min-height: 100vh;
+  height: 100%;
   background-color: var(--color-bg);
   max-width: 480px;
   margin: 0 auto;
   position: relative;
   padding-bottom: 80px;
+  overflow-y: auto;
 }
 </style>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>小说阅读</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="reading_paper_theme_v2.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { overscroll-behavior: none; }
+  </style>
+</head>
+<body>
+
+<div class="reading-screen" id="screen">
+
+  <!-- 顶部导航 -->
+  <nav class="nav-bar" id="topNav">
+    <button class="nav-icon" onclick="toggleMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <span class="nav-title">第三章 · 命运的相遇</span>
+    <button class="nav-icon" onclick="toggleSettings()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- 阅读内容 -->
+  <main class="reading-content page-animate-in" id="content" onclick="toggleNav()">
+
+    <header class="chapter-header">
+      <p class="chapter-number">CHAPTER 3</p>
+      <h1 class="chapter-title">命运的相遇</h1>
+    </header>
+
+    <section class="text-section">
+      <!-- 英文原文 -->
+      <p class="text-block-en">
+        The sky above the port was the color of television, tuned to a dead channel. It was a bright cold day in April, and the clocks were striking thirteen. Winston Smith, his chin nuzzled into his breast in an effort to escape the vile wind, slipped quickly through the glass doors of Victory Mansions.
+      </p>
+
+      <!-- 中文译文 -->
+      <p class="text-block-cn">
+        港口上空的天际呈现出一种灰蒙蒙的色彩，就像是坏掉的电视机屏幕。那是四月里一个寒冷而晴朗的日子，钟敲了十三下。温斯顿·史密斯把下巴埋进胸口，试图躲避那股凛冽的风，他飞快地穿过胜利大厦的玻璃门。
+      </p>
+
+      <!-- 带词汇高亮的段落 -->
+      <p class="text-block-en" style="margin-top: 24px;">
+        The hallway <span class="vocab-inline" data-word="vile" data-phonetic="/vaɪl/" data-meaning="adj. 邪恶的；令人厌恶的">smelt</span> of boiled cabbage and old rag mats. At one end of it a coloured poster, too large for indoor display, had been <span class="vocab-inline" data-word="tack" data-phonetic="/tæk/" data-meaning="v. 钉住；张贴">tacked</span> to the wall. It depicted simply an enormous face, more than a metre wide.
+      </p>
+
+      <p class="text-block-cn">
+        走廊里弥漫着煮卷心菜和旧地席的气味。在走廊尽头墙上贴着一张过大的彩色宣传画，不太适合室内张贴。画上只有一张巨大的脸，宽超过一米。
+      </p>
+
+      <p class="text-block-en" style="margin-top: 24px;">
+        Winston made for the stairs. It was no use trying the lift. Even at the best of times it was seldom working, and today the electricity was cut off during daylight hours. Part of the route was dark; the emergency lighting had failed some time ago.
+      </p>
+
+      <p class="text-block-cn">
+        温斯顿朝楼梯走去。电梯根本没用，即使在最好的时候也几乎从不运转，而今天白天干脆停电了。有一段路是黑的，紧急照明灯早些时候就坏了。
+      </p>
+    </section>
+  </main>
+
+  <!-- 词汇弹出 -->
+  <div class="vocab-popup" id="vocabPopup">
+    <p class="vocab-popup-word" id="popupWord">vile</p>
+    <p class="vocab-popup-phonetic" id="popupPhonetic">/vaɪl/</p>
+    <p class="vocab-popup-meaning" id="popupMeaning">adj. 邪恶的；令人厌恶的</p>
+    <button class="vocab-popup-audio" onclick="playVocabAudio()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      朗读发音
+    </button>
+  </div>
+
+  <!-- 开始练习按钮 -->
+  <div class="practice-float-btn" id="practiceBtn" onclick="startPractice()">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+    </svg>
+    <span>开始练习</span>
+  </div>
+
+  <!-- 底部工具栏 -->
+  <nav class="tool-bar">
+    <button class="tool-btn" id="prevBtn" onclick="prevChapter()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>上一章</span>
+    </button>
+
+    <div class="tool-progress">
+      <span class="tool-progress-text">第 42 / 120 页</span>
+      <div class="tool-progress-bar">
+        <div class="tool-progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <button class="tool-btn" id="nextBtn" onclick="nextChapter()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+      <span>下一章</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+  // 词汇弹出
+  const vocabPopup = document.getElementById('vocabPopup');
+  let popupTimeout;
+
+  document.querySelectorAll('.vocab-inline').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const word = el.dataset.word;
+      const phonetic = el.dataset.phonetic;
+      const meaning = el.dataset.meaning;
+
+      document.getElementById('popupWord').textContent = word;
+      document.getElementById('popupPhonetic').textContent = phonetic;
+      document.getElementById('popupMeaning').textContent = meaning;
+
+      vocabPopup.classList.add('show');
+      clearTimeout(popupTimeout);
+
+      popupTimeout = setTimeout(() => {
+        vocabPopup.classList.remove('show');
+      }, 4000);
+    });
+  });
+
+  // 点击其他地方关闭
+  document.getElementById('content').addEventListener('click', () => {
+    vocabPopup.classList.remove('show');
+  });
+
+  // 朗读词汇
+  function playVocabAudio() {
+    const word = document.getElementById('popupWord').textContent;
+    const utt = new SpeechSynthesisUtterance(word);
+    utt.lang = 'en-US';
+    utt.rate = 0.85;
+    speechSynthesis.speak(utt);
+  }
+
+  // 朗读全文
+  function toggleAudio() {
+    const content = document.querySelector('.text-section');
+    const text = content.innerText;
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = 'en-US';
+    utt.rate = 0.9;
+    speechSynthesis.speak(utt);
+  }
+
+  // 翻页
+  let currentPage = 0;
+  const totalPages = 8;
+
+  function nextChapter() {
+    const content = document.getElementById('content');
+    content.classList.remove('page-animate-in');
+    content.classList.add('page-animate-out');
+
+    setTimeout(() => {
+      currentPage = (currentPage + 1) % totalPages;
+      updateProgress();
+      content.classList.remove('page-animate-out');
+      content.classList.add('page-animate-in');
+    }, 350);
+  }
+
+  function prevChapter() {
+    const content = document.getElementById('content');
+    content.style.animation = 'none';
+    content.offsetHeight;
+    content.style.animation = 'slideFromRight 350ms cubic-bezier(0.22, 1, 0.36, 1)';
+
+    currentPage = (currentPage - 1 + totalPages) % totalPages;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const fill = document.getElementById('progressFill');
+    fill.style.width = ((currentPage + 1) / totalPages * 100) + '%';
+  }
+
+  // 显示/隐藏导航
+  let navVisible = true;
+  function toggleNav() {
+    const nav = document.getElementById('topNav');
+    navVisible = !navVisible;
+    if (!navVisible) {
+      nav.classList.add('hidden');
+    } else {
+      nav.classList.remove('hidden');
+    }
+  }
+
+  function toggleMenu() {
+    alert('章节列表');
+  }
+
+  function toggleSettings() {
+    alert('设置面板');
+  }
+
+  // 触摸滑动翻页
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  document.getElementById('content').addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.getElementById('content').addEventListener('touchend', (e) => {
+    const diffX = touchStartX - e.changedTouches[0].clientX;
+    const diffY = touchStartY - e.changedTouches[0].clientY;
+
+    if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 60) {
+      if (diffX > 0) {
+        nextChapter();
+      } else {
+        prevChapter();
+      }
+    }
+  }, { passive: true });
+
+  // 进度更新
+  updateProgress();
+
+  // 开始练习
+  function startPractice() {
+    const btn = document.getElementById('practiceBtn');
+    btn.style.transform = 'scale(0.9)';
+    setTimeout(() => {
+      btn.style.transform = '';
+      alert('进入词汇练习模式');
+    }, 150);
+  }
+</script>
+
+</body>
+</html>

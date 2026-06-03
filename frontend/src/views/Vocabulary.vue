@@ -2,9 +2,6 @@
   <div class="vocabulary-page">
     <!-- 顶部导航栏 -->
     <header class="header">
-      <button class="header-btn" @click="goBack">
-        <el-icon><ArrowLeft /></el-icon>
-      </button>
       <h1 class="header-title">我的词汇本</h1>
       <button class="header-btn" @click="$router.push('/review')">
         <el-icon><RefreshRight /></el-icon>
@@ -103,7 +100,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { vocabularyApi, reviewApi } from '../api/services'
 import { ElMessage } from 'element-plus'
-import { Search, ArrowLeft, RefreshRight, Clock, Loading, ArrowRight } from '@element-plus/icons-vue'
+import { Search, RefreshRight, Clock, Loading, ArrowRight } from '@element-plus/icons-vue'
 
 const router = useRouter()
 
@@ -130,10 +127,6 @@ const progressPercent = computed(() => {
   if (!stats.value.targetWords) return 0
   return Math.min(100, (stats.value.masteredCount / stats.value.targetWords) * 100)
 })
-
-const goBack = () => {
-  router.push('/')
-}
 
 const getStatusText = (status) => {
   const texts = {

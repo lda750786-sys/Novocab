@@ -1,0 +1,444 @@
+/* 复古纸张阅读主题 - 沉浸式小说体验 */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=ZCOOL+XiaoWei&display=swap');
+
+:root {
+  /* ==================== 纸张色彩 ==================== */
+  --paper-bg: #f7f3eb;
+  --paper-bg-dark: #efe9db;
+  --paper-edge: #e8e0d0;
+  --paper-shadow: rgba(139, 90, 43, 0.15);
+  --paper-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+
+  /* ==================== 文字色彩 ==================== */
+  --ink-primary: #2c2416;
+  --ink-secondary: #5c4d3a;
+  --ink-muted: #8b7355;
+  --ink-highlight: #c45c3b;
+  --ink-vocabulary: #8b4513;
+
+  /* ==================== 装饰色彩 ==================== */
+  --bookmark-red: #a63d40;
+  --bookmark-gold: #c9a227;
+  --chapter-badge: #6b5b4f;
+
+  /* ==================== 字体系统 ==================== */
+  --font-english: 'EB Garamond', 'Noto Serif SC', Georgia, serif;
+  --font-chinese: 'Noto Serif SC', 'ZCOOL XiaoWei', 'STSong', serif;
+  --font-body-size: 18px;
+  --font-line-height: 1.9;
+  --font-letter-spacing: 0.02em;
+
+  /* ==================== 间距 ==================== */
+  --page-padding: 32px;
+  --page-margin: 24px;
+  --paragraph-spacing: 1.5em;
+
+  /* ==================== 阴影与立体 ==================== */
+  --paper-shadow-sm: 0 2px 8px var(--paper-shadow);
+  --paper-shadow-md: 0 6px 24px var(--paper-shadow);
+  --paper-shadow-lg: 0 12px 48px rgba(139, 90, 43, 0.2);
+  --paper-shadow-inner: inset 0 0 30px rgba(139, 90, 43, 0.05);
+
+  /* ==================== 圆角与卷边 ==================== */
+  --page-radius: 4px;
+  --page-curl: 8px;
+
+  /* ==================== 动画 ==================== */
+  --transition-page: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-vocab: 200ms ease;
+  --transition-hover: 150ms ease;
+
+  /* ==================== 尺寸 ==================== */
+  --max-reading-width: 680px;
+  --nav-height: 56px;
+  --bottom-nav-height: 64px;
+}
+
+/* 背景纹理 */
+body.reading-bg {
+  background-color: #d4c4a8;
+  background-image:
+    radial-gradient(ellipse at 20% 30%, rgba(139, 90, 43, 0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(139, 90, 43, 0.08) 0%, transparent 50%),
+    var(--paper-texture);
+}
+
+/* 页面容器 */
+.paper-container {
+  max-width: var(--max-reading-width);
+  margin: 0 auto;
+  padding: 0 var(--page-margin);
+}
+
+/* 纸张效果 */
+.paper-page {
+  background: var(--paper-bg);
+  border-radius: var(--page-radius);
+  box-shadow:
+    var(--paper-shadow-lg),
+    var(--paper-shadow-inner);
+  position: relative;
+  overflow: hidden;
+}
+
+/* 纸张边缘效果 */
+.paper-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  background: linear-gradient(
+    to right,
+    rgba(139, 90, 43, 0.03) 0%,
+    transparent 3%,
+    transparent 97%,
+    rgba(139, 90, 43, 0.03) 100%
+  );
+  pointer-events: none;
+}
+
+/* 纸张卷边角 */
+.paper-curl-top-right,
+.paper-curl-bottom-left {
+  position: absolute;
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, transparent 50%, var(--paper-bg-dark) 50%);
+  opacity: 0.6;
+}
+
+.paper-curl-top-right {
+  top: 0;
+  right: 0;
+  border-radius: 0 var(--page-radius) 0 0;
+}
+
+.paper-curl-bottom-left {
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(315deg, transparent 50%, var(--paper-bg-dark) 50%);
+  border-radius: 0 0 0 var(--page-radius);
+}
+
+/* 装订线效果 */
+.book-spine {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(
+    to right,
+    var(--bookmark-gold),
+    rgba(201, 162, 39, 0.3),
+    transparent
+  );
+  opacity: 0.6;
+}
+
+/* 英文原文样式 */
+.text-english {
+  font-family: var(--font-english);
+  font-size: var(--font-body-size);
+  line-height: var(--font-line-height);
+  letter-spacing: var(--font-letter-spacing);
+  color: var(--ink-primary);
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* 中文译文样式 */
+.text-chinese {
+  font-family: var(--font-chinese);
+  font-size: 16px;
+  line-height: var(--font-line-height);
+  color: var(--ink-secondary);
+  margin-top: var(--paragraph-spacing);
+  text-align: justify;
+}
+
+/* 重点词汇高亮 */
+.vocabulary-highlight {
+  color: var(--ink-vocabulary);
+  background: linear-gradient(to bottom, transparent 60%, rgba(201, 162, 39, 0.2) 60%);
+  padding: 0 2px;
+  cursor: pointer;
+  transition: var(--transition-vocab);
+  position: relative;
+}
+
+.vocabulary-highlight:hover {
+  background: rgba(201, 162, 39, 0.3);
+}
+
+.vocabulary-highlight::after {
+  content: attr(data-word);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: var(--paper-bg);
+  color: var(--ink-primary);
+  padding: 8px 12px;
+  border-radius: 6px;
+  box-shadow: var(--paper-shadow-md);
+  font-size: 14px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: var(--transition-vocab);
+  z-index: 100;
+  border: 1px solid var(--paper-edge);
+  font-style: normal;
+}
+
+.vocabulary-highlight:hover::after {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 页码 */
+.page-number {
+  font-family: var(--font-english);
+  font-size: 14px;
+  color: var(--ink-muted);
+  text-align: center;
+  padding: 24px 0;
+  letter-spacing: 0.1em;
+}
+
+.page-number::before {
+  content: '— ';
+}
+
+.page-number::after {
+  content: ' —';
+}
+
+/* 章节标题 */
+.chapter-title {
+  font-family: var(--font-chinese);
+  font-size: 20px;
+  color: var(--chapter-badge);
+  text-align: center;
+  padding: 24px 0 16px;
+  letter-spacing: 0.15em;
+  border-bottom: 1px solid var(--paper-edge);
+  margin-bottom: 24px;
+}
+
+/* 顶部导航 */
+.reading-nav-top {
+  background: rgba(247, 243, 235, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--paper-edge);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.reading-nav-top .nav-title {
+  font-family: var(--font-chinese);
+  font-size: 16px;
+  color: var(--ink-secondary);
+  flex: 1;
+  text-align: center;
+}
+
+/* 底部导航 */
+.reading-nav-bottom {
+  background: rgba(247, 243, 235, 0.95);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--paper-edge);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+}
+
+.reading-nav-bottom .nav-btn {
+  font-family: var(--font-chinese);
+  font-size: 14px;
+  color: var(--ink-secondary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px 16px;
+  transition: var(--transition-hover);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reading-nav-bottom .nav-btn:hover {
+  color: var(--ink-primary);
+}
+
+.reading-nav-bottom .nav-btn:active {
+  transform: scale(0.96);
+}
+
+/* 进度指示器 */
+.reading-progress {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.reading-progress .dots {
+  display: flex;
+  gap: 4px;
+}
+
+.reading-progress .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--paper-edge);
+  transition: var(--transition-vocab);
+}
+
+.reading-progress .dot.active {
+  background: var(--bookmark-gold);
+  transform: scale(1.2);
+}
+
+/* 词汇列表 */
+.vocabulary-list {
+  background: var(--paper-bg-dark);
+  border-radius: var(--page-radius);
+  padding: 16px;
+  margin-top: 24px;
+}
+
+.vocabulary-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--paper-edge);
+}
+
+.vocabulary-item:last-child {
+  border-bottom: none;
+}
+
+.vocabulary-word {
+  font-family: var(--font-english);
+  font-size: 16px;
+  font-style: italic;
+  color: var(--ink-vocabulary);
+  min-width: 100px;
+}
+
+.vocabulary-meaning {
+  font-family: var(--font-chinese);
+  font-size: 14px;
+  color: var(--ink-secondary);
+  flex: 1;
+}
+
+.vocabulary-audio {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bookmark-gold);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-hover);
+}
+
+.vocabulary-audio:hover {
+  transform: scale(1.1);
+  box-shadow: var(--paper-shadow-sm);
+}
+
+/* 翻页动画 */
+@keyframes pageFlipIn {
+  0% {
+    transform: perspective(1200px) rotateY(-15deg) translateX(50px);
+    opacity: 0;
+  }
+  100% {
+    transform: perspective(1200px) rotateY(0) translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes pageFlipOut {
+  0% {
+    transform: perspective(1200px) rotateY(0) translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: perspective(1200px) rotateY(15deg) translateX(-50px);
+    opacity: 0;
+  }
+}
+
+.page-enter {
+  animation: pageFlipIn var(--transition-page) ease-out;
+}
+
+.page-exit {
+  animation: pageFlipOut var(--transition-page) ease-in;
+}
+
+/* 悬浮效果 */
+.reading-content {
+  transition: transform var(--transition-vocab);
+}
+
+.reading-content:active {
+  transform: scale(0.995);
+}
+
+/* 书签效果 */
+.bookmark-ribbon {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  width: 20px;
+  height: 60px;
+  background: var(--bookmark-red);
+  border-radius: 0 0 3px 3px;
+  box-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+  cursor: pointer;
+  transition: var(--transition-hover);
+}
+
+.bookmark-ribbon::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  border: 10px solid var(--bookmark-red);
+  border-bottom-color: transparent;
+}
+
+.bookmark-ribbon:hover {
+  transform: translateY(-2px);
+}
+
+.bookmark-ribbon.active {
+  background: var(--bookmark-gold);
+}
+
+.bookmark-ribbon.active::after {
+  border-color: var(--bookmark-gold);
+  border-bottom-color: transparent;
+}

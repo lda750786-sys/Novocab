@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>小说阅读</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="reading_paper_theme_v2.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow-x: hidden; max-width: 100vw; }
+    body { overscroll-behavior: none; }
+    img { max-width: 100%; }
+
+    .reading-layout {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 70px 20px 140px;
+      overflow-x: hidden;
+    }
+
+    .reading-screen {
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    /* 章节标题 */
+    .chapter-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .chapter-number {
+      font-size: 11px;
+      color: var(--ink-muted);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    .chapter-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: 2px;
+    }
+
+    /* 中英对照区块 */
+    .passage-block {
+      margin-bottom: 28px;
+    }
+    .passage-block .en {
+      font-family: var(--font-english);
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--ink-primary);
+      text-align: justify;
+      margin-bottom: 12px;
+      letter-spacing: 0.01em;
+    }
+    .passage-block .cn {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--ink-secondary);
+      text-align: justify;
+      padding-left: 0;
+      border-left: none;
+    }
+
+    /* 词汇高亮 */
+    .vocab-inline {
+      color: var(--ink-vocabulary);
+      border-bottom: 1px dashed var(--gold);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .vocab-inline:hover {
+      background: var(--gold-light);
+      border-radius: 2px;
+    }
+
+    /* 词汇气泡 */
+    .vocab-popup {
+      position: fixed;
+      bottom: 150px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px) scale(0.95);
+      background: var(--paper-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      padding: 18px 22px;
+      max-width: calc(100vw - 48px);
+      width: 340px;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 200;
+      border: 1px solid var(--paper-edge);
+    }
+    .vocab-popup.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .vocab-popup-word {
+      font-family: var(--font-english);
+      font-size: 20px;
+      font-style: italic;
+      color: var(--ink-vocabulary);
+      margin-bottom: 4px;
+    }
+    .vocab-popup-phonetic {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+    .vocab-popup-meaning {
+      font-size: 15px;
+      color: var(--ink-primary);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .vocab-popup-audio {
+      width: 100%;
+      padding: 11px;
+      background: var(--gold-light);
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-accent);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .vocab-popup-audio:hover {
+      background: var(--gold);
+      color: white;
+    }
+
+    /* 开始练习区域 */
+    .practice-section {
+      margin: 32px 0;
+    }
+    .practice-section .practice-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--ink-accent) 100%);
+      color: white;
+      border: none;
+      border-radius: var(--radius-lg);
+      font-size: 16px;
+      font-weight: 600;
+      font-family: var(--font-chinese);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 20px rgba(196, 125, 44, 0.35);
+      transition: all 0.2s ease;
+    }
+    .practice-section .practice-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 24px rgba(196, 125, 44, 0.45);
+    }
+    .practice-section .practice-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* 重点词汇列表 */
+    .vocab-section {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px solid var(--paper-edge);
+    }
+    .vocab-section h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .vocab-card {
+      background: var(--paper-card);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vocab-card-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      flex: 1;
+    }
+    .vocab-card .word {
+      font-family: var(--font-english);
+      font-size: 15px;
+      font-style: italic;
+      color: var(--ink-vocabulary);
+    }
+    .vocab-card .meaning {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+    .vocab-card .audio-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .vocab-card .audio-btn:hover {
+      transform: scale(1.08);
+      background: var(--ink-accent);
+    }
+    .vocab-card .audio-btn svg {
+      width: 12px;
+      height: 12px;
+      color: white;
+    }
+
+    /* 底部导航 */
+    .tool-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0));
+      background: var(--paper-bg);
+      border-top: 1px solid var(--paper-edge);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 90;
+    }
+    .tool-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 14px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--ink-muted);
+      font-size: 10px;
+      transition: all 0.15s ease;
+      border-radius: var(--radius-md);
+    }
+    .tool-btn:hover {
+      color: var(--ink-secondary);
+      background: var(--paper-edge);
+    }
+    .tool-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+    .tool-progress {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .tool-progress-text {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+    .tool-progress-bar {
+      width: 100px;
+      height: 2px;
+      background: var(--paper-edge);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+    .tool-progress-fill {
+      height: 100%;
+      width: 35%;
+      background: var(--gold);
+      border-radius: 1px;
+      transition: width 0.3s ease;
+    }
+
+    /* 页码指示 */
+    .page-indicator {
+      display: flex;
+      gap: 5px;
+    }
+    .page-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--paper-edge);
+      transition: all 0.15s ease;
+    }
+    .page-dot.active {
+      background: var(--gold);
+      width: 14px;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="reading-screen" id="screen">
+
+  <!-- 顶部导航 -->
+  <nav class="nav-bar" id="topNav">
+    <button class="nav-icon" onclick="toggleMenu()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+    <span class="nav-title">第三章 · 命运的相遇</span>
+    <button class="nav-icon" onclick="toggleSettings()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- 阅读内容 -->
+  <main class="reading-layout" id="content">
+
+    <!-- 章节标题 -->
+    <header class="chapter-header">
+      <p class="chapter-number">CHAPTER 3</p>
+      <h1 class="chapter-title">命运的相遇</h1>
+    </header>
+
+    <!-- 第一个段落 -->
+    <div class="passage-block">
+      <p class="en">The sky above the port was the color of television, tuned to a dead channel. It was a bright cold day in April, and the clocks were striking thirteen. Winston Smith, his chin nuzzled into his breast in an effort to escape the vile wind, slipped quickly through the glass doors of Victory Mansions.</p>
+      <p class="cn">港口上空的天际呈现出一种灰蒙蒙的色彩，就像是坏掉的电视机屏幕。那是四月里一个寒冷而晴朗的日子，钟敲了十三下。温斯顿·史密斯把下巴埋进胸口，试图躲避那股凛冽的风，他飞快地穿过胜利大厦的玻璃门。</p>
+    </div>
+
+    <!-- 第二个段落 -->
+    <div class="passage-block">
+      <p class="en">The hallway <span class="vocab-inline" data-word="vile" data-phonetic="/vaɪl/" data-meaning="adj. 邪恶的；令人厌恶的">smelt</span> of boiled cabbage and old rag mats. At one end of it a coloured poster, too large for indoor display, had been <span class="vocab-inline" data-word="tack" data-phonetic="/tæk/" data-meaning="v. 钉住；张贴">tacked</span> to the wall.</p>
+      <p class="cn">走廊里弥漫着煮卷心菜和旧地席的气味。在走廊尽头墙上贴着一张过大的彩色宣传画，不太适合室内张贴，却被钉在了墙上。</p>
+    </div>
+
+    <!-- 第三个段落 -->
+    <div class="passage-block">
+      <p class="en">It depicted simply an enormous face, more than a metre wide: the face of a man of about forty-five, with a heavy black moustache and <span class="vocab-inline" data-word="ruggedly" data-phonetic="/ˈrʌɡɪdli/" data-meaning="adv. 粗犷地；崎岖地">ruggedly</span> handsome features. Winston made for the stairs. It was no use trying the lift.</p>
+      <p class="cn">画上只有一张巨大的脸，宽超过一米：一个大约四十五岁的男人，留着浓重的黑色胡须，面容粗犷而英俊。温斯顿朝楼梯走去，电梯根本没用。</p>
+    </div>
+
+    <!-- 开始练习区域 -->
+    <div class="practice-section">
+      <button class="practice-btn" onclick="startPractice()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+        开始练习
+      </button>
+    </div>
+
+    <!-- 重点词汇列表 -->
+    <div class="vocab-section">
+      <h3>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        </svg>
+        重点词汇
+      </h3>
+
+      <div class="vocab-grid">
+        <div class="vocab-card">
+          <div class="vocab-card-header">
+            <span class="word">vile</span>
+            <span class="meaning">adj. 邪恶的；令人厌恶的</span>
+          </div>
+          <button class="audio-btn" onclick="speakWord('vile')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="vocab-card">
+          <div class="vocab-card-header">
+            <span class="word">tack</span>
+            <span class="meaning">v. 钉住；张贴</span>
+          </div>
+          <button class="audio-btn" onclick="speakWord('tack')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="vocab-card">
+          <div class="vocab-card-header">
+            <span class="word">nuzzle</span>
+            <span class="meaning">v. 紧贴；用鼻子蹭</span>
+          </div>
+          <button class="audio-btn" onclick="speakWord('nuzzle')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="vocab-card">
+          <div class="vocab-card-header">
+            <span class="word">swirl</span>
+            <span class="meaning">n. 漩涡；旋动</span>
+          </div>
+          <button class="audio-btn" onclick="speakWord('swirl')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="vocab-card">
+          <div class="vocab-card-header">
+            <span class="word">ruggedly</span>
+            <span class="meaning">adv. 粗犷地；崎岖地</span>
+          </div>
+          <button class="audio-btn" onclick="speakWord('ruggedly')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 词汇弹出 -->
+  <div class="vocab-popup" id="vocabPopup">
+    <p class="vocab-popup-word" id="popupWord">vile</p>
+    <p class="vocab-popup-phonetic" id="popupPhonetic">/vaɪl/</p>
+    <p class="vocab-popup-meaning" id="popupMeaning">adj. 邪恶的；令人厌恶的</p>
+    <button class="vocab-popup-audio" onclick="playVocabAudio()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      </svg>
+      朗读发音
+    </button>
+  </div>
+
+  <!-- 底部工具栏 -->
+  <nav class="tool-bar">
+    <button class="tool-btn" onclick="prevChapter()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>上一章</span>
+    </button>
+
+    <div class="tool-progress">
+      <span class="tool-progress-text">42 / 120</span>
+      <div class="tool-progress-bar">
+        <div class="tool-progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <button class="tool-btn" onclick="nextChapter()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="9 18 15 12 9 6"/>
+      </svg>
+      <span>下一章</span>
+    </button>
+  </nav>
+
+</div>
+
+<script>
+  // 词汇弹出
+  const vocabPopup = document.getElementById('vocabPopup');
+  let popupTimeout;
+
+  document.querySelectorAll('.vocab-inline').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('popupWord').textContent = el.dataset.word;
+      document.getElementById('popupPhonetic').textContent = el.dataset.phonetic;
+      document.getElementById('popupMeaning').textContent = el.dataset.meaning;
+      vocabPopup.classList.add('show');
+      clearTimeout(popupTimeout);
+      popupTimeout = setTimeout(() => vocabPopup.classList.remove('show'), 4000);
+    });
+  });
+
+  document.addEventListener('click', () => vocabPopup.classList.remove('show'));
+
+  // 朗读
+  function speakWord(word) {
+    speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(word);
+    utt.lang = 'en-US';
+    utt.rate = 0.85;
+    speechSynthesis.speak(utt);
+  }
+
+  function playVocabAudio() {
+    speakWord(document.getElementById('popupWord').textContent);
+  }
+
+  // 开始练习
+  function startPractice() {
+    alert('进入词汇练习模式');
+  }
+
+  // 翻页
+  let currentPage = 0;
+  const totalPages = 8;
+
+  function updateProgress() {
+    document.getElementById('progressFill').style.width = ((currentPage + 1) / totalPages * 100) + '%';
+  }
+
+  function nextChapter() {
+    currentPage = (currentPage + 1) % totalPages;
+    updateProgress();
+  }
+
+  function prevChapter() {
+    currentPage = (currentPage - 1 + totalPages) % totalPages;
+    updateProgress();
+  }
+
+  // 隐藏顶部导航
+  let navTimeout;
+  document.getElementById('content').addEventListener('click', () => {
+    const nav = document.getElementById('topNav');
+    nav.classList.toggle('hidden');
+  });
+
+  function toggleMenu() { alert('章节列表'); }
+  function toggleSettings() { alert('设置'); }
+
+  updateProgress();
+</script>
+
+</body>
+</html>

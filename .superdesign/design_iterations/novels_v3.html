@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小说库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --color-bg: #f5f1eb;
+      --color-text: #2d2a26;
+      --color-text-muted: #9c9790;
+      --color-primary: #8b7355;
+      --color-accent: #c9a86c;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    /* 顶部问候语 */
+    .header-greeting {
+      padding: 16px 20px 8px;
+      background: #f5f1eb;
+    }
+
+    .greeting-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d2a26;
+      margin: 0 0 4px 0;
+      line-height: 1.2;
+    }
+
+    .greeting-subtitle {
+      font-size: 14px;
+      color: #9c9790;
+      margin: 0;
+    }
+
+    /* 搜索栏 */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 12px 0 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .search-icon {
+      color: #9c9790;
+      font-size: 18px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: #2d2a26;
+    }
+
+    .search-input::placeholder {
+      color: #c5c2bc;
+    }
+
+    /* Section */
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #2d2a26;
+      margin: 0 0 14px 0;
+    }
+
+    /* 正在阅读 - 大卡片样式 */
+    .reading-card {
+      display: flex;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reading-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+    }
+
+    .card-left {
+      padding: 16px;
+      display: flex;
+      align-items: center;
+    }
+
+    .book-cover {
+      width: 85px;
+      height: 120px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .cover-letter {
+      color: white;
+      font-size: 36px;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .card-right {
+      flex: 1;
+      padding: 20px 16px 20px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .book-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #2d2a26;
+      margin: 0 0 4px 0;
+      line-height: 1.3;
+    }
+
+    .book-author {
+      font-size: 13px;
+      color: #9c9790;
+      margin: 0 0 16px 0;
+    }
+
+    .progress-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: #ebe8e3;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8b7355 0%, #c9a86c 100%);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8b7355;
+      min-width: 36px;
+    }
+
+    .continue-btn {
+      background: #2d2a26;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 28px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      align-self: flex-start;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .continue-btn:hover {
+      background: #3d3a36;
+    }
+
+    /* 推荐阅读 - 列表样式 */
+    .recommend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .recommend-card {
+      display: flex;
+      gap: 14px;
+      background: white;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .recommend-cover {
+      width: 60px;
+      height: 80px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cover-letter-sm {
+      color: white;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .recommend-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .recommend-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #2d2a26;
+      margin: 0 0 8px 0;
+      line-height: 1.3;
+    }
+
+    .recommend-tags {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #f5f1eb;
+      color: #7a7570;
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-md mx-auto min-h-screen pb-20">
+    <!-- 顶部问候语 -->
+    <header class="header-greeting">
+      <div class="greeting-content">
+        <h1 class="greeting-title">Hey, Anson!</h1>
+        <p class="greeting-subtitle">开始你的阅读之旅吧</p>
+      </div>
+    </header>
+
+    <!-- 主内容区域 -->
+    <main class="px-5 pt-1">
+      <!-- 搜索栏 -->
+      <div class="search-bar">
+        <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="搜索小说..." class="search-input" />
+      </div>
+
+      <!-- 正在阅读 section -->
+      <section class="mb-7">
+        <h2 class="section-title">正在阅读</h2>
+
+        <!-- 卡片1 -->
+        <div class="reading-card">
+          <div class="card-left">
+            <div class="book-cover" style="background: linear-gradient(135deg, #7cb083 0%, #5d6b52 100%);">
+              <span class="cover-letter">T</span>
+            </div>
+          </div>
+          <div class="card-right">
+            <h3 class="book-title">The Designed Heir</h3>
+            <p class="book-author">Anson Lee</p>
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 50%;"></div>
+              </div>
+              <span class="progress-text">50%</span>
+            </div>
+            <button class="continue-btn">Continue</button>
+          </div>
+        </div>
+
+        <!-- 卡片2 -->
+        <div class="reading-card">
+          <div class="card-left">
+            <div class="book-cover" style="background: linear-gradient(135deg, #c9a86c 0%, #8b7355 100%);">
+              <span class="cover-letter">E</span>
+            </div>
+          </div>
+          <div class="card-right">
+            <h3 class="book-title">Eleanor and James</h3>
+            <p class="book-author">Anonymous</p>
+            <div class="progress-container">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width: 30%;"></div>
+              </div>
+              <span class="progress-text">30%</span>
+            </div>
+            <button class="continue-btn">Continue</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 推荐阅读 section -->
+      <section class="mb-6">
+        <h2 class="section-title">推荐阅读</h2>
+        <div class="recommend-list">
+          <div class="recommend-card">
+            <div class="recommend-cover" style="background: linear-gradient(135deg, #a8c4b8 0%, #7cb083 100%);">
+              <span class="cover-letter-sm">T</span>
+            </div>
+            <div class="recommend-info">
+              <h3 class="recommend-title">The Admission Trap</h3>
+              <div class="recommend-tags">
+                <span class="tag">专四</span>
+                <span class="tag">都市奇幻</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="recommend-card">
+            <div class="recommend-cover" style="background: linear-gradient(135deg, #5d6b52 0%, #7cb083 100%);">
+              <span class="cover-letter-sm">P</span>
+            </div>
+            <div class="recommend-info">
+              <h3 class="recommend-title">Pride and Prejudice</h3>
+              <div class="recommend-tags">
+                <span class="tag">专八</span>
+                <span class="tag">爱情斗争</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="recommend-card">
+            <div class="recommend-cover" style="background: linear-gradient(135deg, #7cb083 0%, #5d6b52 100%);">
+              <span class="cover-letter-sm">W</span>
+            </div>
+            <div class="recommend-info">
+              <h3 class="recommend-title">Wuthering Heights</h3>
+              <div class="recommend-tags">
+                <span class="tag">CET-6</span>
+                <span class="tag">经典文学</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小说库</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --color-bg: #f5f1eb;
+      --color-bg-card: #ffffff;
+      --color-text: #2d2a26;
+      --color-text-secondary: #6b6560;
+      --color-text-muted: #9c9790;
+      --color-primary: oklch(0.6489 0.2370 26.9728);
+      --color-accent: oklch(0.5635 0.2408 260.8178);
+      --color-reading-accent: #c9a86c;
+      --color-progress-bar: #8b7355;
+      --radius-lg: 0.75rem;
+      --shadow-md: 0 4px 6px -1px hsl(0 0% 0% / 0.10), 0 2px 4px -2px hsl(0 0% 0% / 0.10);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      margin: 0;
+      padding: 0;
+    }
+
+    .card {
+      background: var(--color-bg-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+    }
+
+    .filter-chip {
+      padding: 8px 16px;
+      background: #fff;
+      border-radius: 20px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: 1px solid #e5e2dd;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: #2d2a26;
+      color: #fff;
+      border-color: #2d2a26;
+    }
+
+    .filter-chip:hover:not(.active) {
+      border-color: #c9a86c;
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .scroll-x::-webkit-scrollbar {
+      display: none;
+    }
+
+    .progress-bar {
+      height: 4px;
+      background: #e5e2dd;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--color-progress-bar);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .reading-card {
+      min-width: 160px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .reading-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .cover-gradient {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .recommend-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .recommend-card:hover {
+      transform: scale(0.98);
+    }
+
+    .section-title {
+      font-family: 'Merriweather', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 16px;
+    }
+
+    .section-icon {
+      display: inline-block;
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="max-w-md mx-auto min-h-screen pb-20">
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-[#f5f1eb] px-4 py-4">
+      <h1 class="text-center text-xl font-semibold" style="font-family: 'Merriweather', serif;">小说库</h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 pt-2">
+      <!-- Search Bar -->
+      <div class="card flex items-center gap-3 px-4 py-3 mb-4">
+        <i data-lucide="search" class="w-5 h-5" style="color: #9c9790;"></i>
+        <input
+          type="text"
+          placeholder="搜索小说..."
+          class="flex-1 bg-transparent outline-none text-sm"
+        />
+        <button class="p-2 rounded-full hover:bg-gray-100 transition">
+          <i data-lucide="sliders-horizontal" class="w-5 h-5" style="color: #6b6560;"></i>
+        </button>
+      </div>
+
+      <!-- Filter Dropdown (hidden by default) -->
+      <div class="card mb-4 p-4 hidden">
+        <div class="mb-4">
+          <p class="text-xs uppercase tracking-wider text-[#9c9790] mb-2">考试</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="filter-chip active">全部</span>
+            <span class="filter-chip">专四</span>
+            <span class="filter-chip">专八</span>
+            <span class="filter-chip">CET-4</span>
+            <span class="filter-chip">CET-6</span>
+          </div>
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-wider text-[#9c9790] mb-2">题材</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="filter-chip active">全部</span>
+            <span class="filter-chip">阅读</span>
+            <span class="filter-chip">完形</span>
+            <span class="filter-chip">写作</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Currently Reading Section -->
+      <section class="mb-6">
+        <h2 class="section-title">
+          <span class="section-icon">📖</span>正在阅读
+        </h2>
+        <div class="flex gap-3 overflow-x-auto scroll-x pb-2">
+          <!-- Reading Card 1 -->
+          <div class="reading-card">
+            <div class="cover-gradient" style="background: linear-gradient(135deg, #7cb083 0%, #5d6b52 100%);">
+              T
+            </div>
+            <div class="p-3">
+              <p class="font-semibold text-sm truncate">The Admission Trap</p>
+              <div class="mt-2">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 45%;"></div>
+                </div>
+                <p class="text-xs text-[#9c9790] mt-1">45% 读完</p>
+              </div>
+            </div>
+          </div>
+          <!-- Reading Card 2 -->
+          <div class="reading-card">
+            <div class="cover-gradient" style="background: linear-gradient(135deg, #a8c4b8 0%, #7cb083 100%);">
+              T
+            </div>
+            <div class="p-3">
+              <p class="font-semibold text-sm truncate">The Designed Heir</p>
+              <div class="mt-2">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 20%;"></div>
+                </div>
+                <p class="text-xs text-[#9c9790] mt-1">20% 读完</p>
+              </div>
+            </div>
+          </div>
+          <!-- Reading Card 3 -->
+          <div class="reading-card">
+            <div class="cover-gradient" style="background: linear-gradient(135deg, #5d6b52 0%, #7cb083 100%);">
+              W
+            </div>
+            <div class="p-3">
+              <p class="font-semibold text-sm truncate">Words of Power</p>
+              <div class="mt-2">
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 78%;"></div>
+                </div>
+                <p class="text-xs text-[#9c9790] mt-1">78% 读完</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recommended Section -->
+      <section>
+        <h2 class="section-title">
+          <span class="section-icon">⭐</span>推荐阅读
+        </h2>
+        <div class="flex flex-col gap-3">
+          <!-- Recommend Card 1 -->
+          <div class="recommend-card card flex gap-4">
+            <div class="w-16 h-20 rounded-lg flex items-center justify-center text-white font-bold text-lg flex-shrink-0" style="background: linear-gradient(135deg, #7cb083 0%, #5d6b52 100%);">
+              T
+            </div>
+            <div class="flex-1 py-1">
+              <h3 class="font-semibold text-base">The Admission Trap</h3>
+              <p class="text-xs text-[#6b6560] mt-1">Anson · B1 · 55词</p>
+              <div class="flex gap-2 mt-2">
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">TEM4</span>
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">阅读</span>
+              </div>
+            </div>
+          </div>
+          <!-- Recommend Card 2 -->
+          <div class="recommend-card card flex gap-4">
+            <div class="w-16 h-20 rounded-lg flex items-center justify-center text-white font-bold text-lg flex-shrink-0" style="background: linear-gradient(135deg, #c9a86c 0%, #8b7355 100%);">
+              T
+            </div>
+            <div class="flex-1 py-1">
+              <h3 class="font-semibold text-base">The Designed Heir</h3>
+              <p class="text-xs text-[#6b6560] mt-1">Anson · B1 · 30词</p>
+              <div class="flex gap-2 mt-2">
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">TEM4</span>
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">阅读</span>
+              </div>
+            </div>
+          </div>
+          <!-- Recommend Card 3 -->
+          <div class="recommend-card card flex gap-4">
+            <div class="w-16 h-20 rounded-lg flex items-center justify-center text-white font-bold text-lg flex-shrink-0" style="background: linear-gradient(135deg, #a8c4b8 0%, #7cb083 100%);">
+              E
+            </div>
+            <div class="flex-1 py-1">
+              <h3 class="font-semibold text-base">English Vocabulary</h3>
+              <p class="text-xs text-[#6b6560] mt-1">Unknown · A2 · 120词</p>
+              <div class="flex gap-2 mt-2">
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">CET-4</span>
+                <span class="text-xs px-2 py-1 rounded-full bg-[#f5f1eb] text-[#6b6560]">词汇</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    lucide.createIcons();
+  </script>
+</body>
+</html>

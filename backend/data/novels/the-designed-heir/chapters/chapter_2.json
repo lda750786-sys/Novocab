@@ -1,0 +1,18 @@
+{
+  "chapter_number": 2,
+  "title": "Chapter 2 Title",
+  "paragraphs": [
+    {
+      "chinese": "中文内容...",
+      "english": "English content..."
+    }
+  ],
+  "words": [
+    {
+      "english": "word",
+      "chinese": "释义",
+      "phonetic": "/wɜːd/",
+      "part_of_speech": "n."
+    }
+  ]
+}

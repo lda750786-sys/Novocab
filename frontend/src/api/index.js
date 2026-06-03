@@ -11,8 +11,13 @@ function getApiBaseURL() {
   const envUrl = import.meta.env.VITE_API_URL
   if (envUrl) return envUrl
 
-  // 3. 默认使用电脑的局域网IP（ Capacitor 安卓环境）
-  return 'http://192.168.100.102:8000/api'
+  // 3. 开发环境使用 localhost
+  const currentHost = window.location.hostname
+  if (currentHost === 'localhost' || currentHost === '127.0.0.1') {
+    return 'http://localhost:8000/api'
+  }
+  // 生产环境使用当前主机
+  return `http://${currentHost}:8000/api`
 }
 
 export function setApiBaseURL(url) {

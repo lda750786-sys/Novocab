@@ -1,45 +1,19 @@
 from pydantic import BaseModel
 from datetime import datetime
 from typing import List, Optional
-from app.models.novel import DifficultyLevel
 
 
 class NovelBase(BaseModel):
     """Base novel schema."""
     title: str
-    author: Optional[str] = None
+    exam_type: Optional[str] = None
+    genre: Optional[str] = None
     language: str = "en"
-    difficulty_level: DifficultyLevel = DifficultyLevel.B1
-    description: Optional[str] = None
-    cover_image_url: Optional[str] = None
 
 
 class NovelCreate(NovelBase):
     """Novel creation schema."""
     pass
-
-
-class ChapterBase(BaseModel):
-    """Base chapter schema."""
-    chapter_number: int
-    title: str
-    content: str
-
-
-class ChapterCreate(ChapterBase):
-    """Chapter creation schema."""
-    pass
-
-
-class ChapterResponse(ChapterBase):
-    """Chapter response schema."""
-    id: int
-    novel_id: int
-    word_count: int
-    created_at: datetime
-    
-    class Config:
-        from_attributes = True
 
 
 class NovelResponse(NovelBase):
@@ -48,8 +22,7 @@ class NovelResponse(NovelBase):
     word_count: int
     created_at: datetime
     updated_at: datetime
-    chapters: List[ChapterResponse] = []
-    
+
     class Config:
         from_attributes = True
 
@@ -58,12 +31,65 @@ class NovelListResponse(BaseModel):
     """Novel list response (without chapters)."""
     id: int
     title: str
-    author: Optional[str] = None
+    exam_type: Optional[str] = None
+    genre: Optional[str] = None
     language: str
-    difficulty_level: DifficultyLevel
-    description: Optional[str] = None
-    cover_image_url: Optional[str] = None
     word_count: int
-    
+    chapter_count: int = 0
+
+    class Config:
+        from_attributes = True
+
+
+class ChapterWordSchema(BaseModel):
+    """Word within a chapter."""
+    english: str
+    chinese: str
+    phonetic: Optional[str] = None
+    part_of_speech: Optional[str] = None
+
+
+class ParagraphSchema(BaseModel):
+    """Paragraph with Chinese and English text."""
+    chinese: str
+    english: str
+
+
+class ChapterBase(BaseModel):
+    """Base chapter schema."""
+    chapter_number: int
+    title: str
+    content_en: str
+    content_zh: str
+    words: List[ChapterWordSchema] = []
+    paragraphs: List[ParagraphSchema] = []
+
+
+class ChapterCreate(ChapterBase):
+    """Chapter creation schema."""
+    pass
+
+
+class ChapterResponse(BaseModel):
+    """Chapter response schema."""
+    id: int
+    novel_id: int
+    chapter_number: int
+    title: str
+    content_en: str
+    content_zh: str
+    word_count: int
+    words: List[ChapterWordSchema] = []
+    paragraphs: List[ParagraphSchema] = []
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class NovelWithChaptersResponse(NovelResponse):
+    """Novel with chapters."""
+    chapters: List[ChapterResponse] = []
+
     class Config:
         from_attributes = True

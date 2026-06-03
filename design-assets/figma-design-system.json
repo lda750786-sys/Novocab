@@ -1,0 +1,119 @@
+{
+  "name": "小说背单词 Design System",
+  "version": "1.0.0",
+  "lastUpdated": "2026-05-18",
+  "styles": {
+    "colors": {
+      "primary": "#5d6b52",
+      "secondary": "#a8c4b8",
+      "accent": "#7cb083",
+      "background": "#f8faf7",
+      "card": "#ffffff",
+      "elevated": "#eef3ee",
+      "text": "#4a5642",
+      "textSecondary": "#7a8676",
+      "textMuted": "#b2bda9",
+      "success": "#7cb083",
+      "warning": "#e8d9a8",
+      "error": "#d4a5a5"
+    },
+    "text": {
+      "pageTitle": { "fontSize": 18, "fontWeight": 600, "color": "#4a5642" },
+      "cardTitle": { "fontSize": 16, "fontWeight": 600, "color": "#4a5642" },
+      "body": { "fontSize": 15, "lineHeight": 2, "color": "#4a5642" },
+      "caption": { "fontSize": 14, "color": "#7a8676" },
+      "small": { "fontSize": 13, "color": "#7a8676" },
+      "tag": { "fontSize": 12, "color": "#7a8676" },
+      "tiny": { "fontSize": 11, "color": "#b2bda9" }
+    }
+  },
+  "components": {
+    "buttonPrimary": {
+      "height": 44,
+      "padding": "14px",
+      "borderRadius": 14,
+      "background": "#7cb083",
+      "color": "#ffffff",
+      "fontSize": 15,
+      "fontWeight": 600,
+      "shadow": "0 4px 14px rgba(124, 176, 131, 0.35)"
+    },
+    "buttonSecondary": {
+      "height": 44,
+      "padding": "14px",
+      "borderRadius": 14,
+      "background": "#eef3ee",
+      "color": "#5d6b52",
+      "fontSize": 15,
+      "fontWeight": 600
+    },
+    "card": {
+      "borderRadius": 20,
+      "padding": 18,
+      "background": "#ffffff",
+      "shadow": "0 2px 8px rgba(74, 86, 66, 0.08)"
+    },
+    "searchBar": {
+      "height": 44,
+      "borderRadius": 20,
+      "padding": "12px 16px",
+      "background": "#ffffff",
+      "shadow": "0 2px 8px rgba(74, 86, 66, 0.08)"
+    },
+    "chip": {
+      "height": 28,
+      "borderRadius": 14,
+      "padding": "5px 12px",
+      "fontSize": 12,
+      "fontWeight": 500
+    },
+    "chipActive": {
+      "background": "#7cb083",
+      "color": "#ffffff"
+    },
+    "chipInactive": {
+      "background": "#eef3ee",
+      "color": "#7a8676"
+    },
+    "bottomNav": {
+      "height": 56,
+      "iconSize": 24,
+      "labelSize": 12,
+      "activeColor": "#7cb083",
+      "inactiveColor": "#b2bda9"
+    },
+    "wordCard": {
+      "borderRadius": 20,
+      "padding": 18,
+      "background": "#ffffff",
+      "wordTextSize": 16,
+      "phoneticSize": 13,
+      "posPadding": "2px 6px",
+      "posFontSize": 12
+    },
+    "novelCard": {
+      "coverWidth": 72,
+      "coverHeight": 96,
+      "coverRadius": 14,
+      "borderRadius": 20,
+      "padding": 16,
+      "background": "#ffffff"
+    },
+    "progressCard": {
+      "borderRadius": 28,
+      "padding": 20,
+      "gradient": "linear-gradient(135deg, #7cb083 0%, #8fc49a 100%)",
+      "valueFontSize": 40,
+      "valueFontWeight": 700,
+      "barHeight": 8,
+      "barRadius": 999
+    },
+    "reviewPromptCard": {
+      "borderRadius": 20,
+      "padding": 16,
+      "background": "#ffffff",
+      "iconSize": 48,
+      "iconRadius": 14
+    }
+  }
+}

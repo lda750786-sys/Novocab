@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小说库 - Novels</title>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'cream': '#f5f1eb',
+            'text-primary': '#2d2a26',
+            'text-muted': '#9c9790',
+            'primary': '#8b7355',
+            'accent': '#c9a86c',
+            'reading-green': '#c6d588',
+            'reading-green-light': '#d4e0a8',
+            'progress-orange': '#e69439',
+            'progress-orange-light': '#f0a850',
+          },
+          fontFamily: {
+            'serif': ['Merriweather', 'Georgia', 'serif'],
+            'sans': ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: #f5f1eb;
+      color: #2d2a26;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Hide scrollbar but keep functionality */
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Reading Card */
+    .reading-card {
+      background: linear-gradient(135deg, #c6d588 0%, #d4e0a8 100%);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 3px 12px rgba(93, 107, 82, 0.1);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      border: 1px solid rgba(124, 176, 131, 0.3);
+      flex-shrink: 0;
+    }
+
+    .reading-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(93, 107, 82, 0.15);
+    }
+
+    .reading-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      height: 5px;
+      background: rgba(230, 148, 57, 0.2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e69439 0%, #f0a850 100%);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    /* Continue Button */
+    .continue-btn {
+      background: linear-gradient(135deg, #e69439 0%, #f0a850 100%);
+      color: white;
+      border: none;
+      border-radius: 18px;
+      padding: 8px 20px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .continue-btn:hover {
+      background: linear-gradient(135deg, #d8852a 0%, #e69439 100%);
+    }
+
+    .continue-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Recommend Card */
+    .recommend-card {
+      background: linear-gradient(135deg, #e8f0e8 0%, #f0f7f0 100%);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      border: 1px solid rgba(124, 176, 131, 0.15);
+      box-shadow: 0 2px 8px rgba(93, 107, 82, 0.06);
+    }
+
+    .recommend-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Book Cover */
+    .book-cover {
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .cover-letter {
+      color: white;
+      font-family: 'Merriweather', serif;
+      font-weight: 700;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    /* Carousel */
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 8px 20px 16px;
+    }
+
+    /* Indicators */
+    .indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(201, 168, 108, 0.3);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .indicator.active {
+      width: 24px;
+      border-radius: 4px;
+      background: #e69439;
+    }
+
+    /* Search Bar */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(93, 107, 82, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: #2d2a26;
+    }
+
+    .search-input::placeholder {
+      color: #b5b0a8;
+    }
+
+    /* Tag */
+    .tag {
+      font-size: 10px;
+      padding: 3px 9px;
+      border-radius: 10px;
+      background: rgba(124, 176, 131, 0.15);
+      color: #5d6b52;
+      font-weight: 500;
+    }
+
+    /* Loading */
+    .loading-spinner {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Bottom Navigation - All devices */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 10px 24px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0));
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(0, 0, 0, 0.06);
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #c5c2bc;
+      transition: all 0.25s ease;
+    }
+
+    .nav-item .nav-icon-wrap {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .nav-item.active .nav-icon-wrap {
+      color: #7cb083;
+    }
+
+    .nav-item .nav-icon-wrap i {
+      font-size: 20px;
+      font-weight: 300;
+      color: inherit;
+    }
+
+    .nav-item span {
+      font-size: 10px;
+      margin-top: 2px;
+      font-weight: 400;
+      color: #c5c2bc;
+      transition: color 0.25s ease;
+    }
+
+    .nav-item.active span {
+      color: #7cb083;
+      font-weight: 500;
+    }
+
+    .nav-item:active .nav-icon-wrap {
+      transform: scale(0.88);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-cream">
+  <div id="app" class="max-w-4xl mx-auto min-h-screen pb-20 md:pb-24">
+    <!-- Header -->
+    <header class="px-4 sm:px-6 py-5 md:py-6">
+      <h1 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-text-primary tracking-tight">
+        Hey, Anson!
+      </h1>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-4 sm:px-6 md:px-8">
+      <!-- Search Bar -->
+      <div class="search-bar mb-5">
+        <svg class="w-5 h-5 text-text-muted flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input
+          v-model="searchQuery"
+          type="text"
+          placeholder="搜索小说..."
+          class="search-input"
+        />
+      </div>
+
+      <!-- Loading State -->
+      <div v-if="loading" class="flex justify-center items-center py-20">
+        <svg class="w-8 h-8 text-text-muted loading-spinner" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+        </svg>
+      </div>
+
+      <template v-else>
+        <!-- Currently Reading Section -->
+        <section v-if="inProgressNovels.length > 0" class="mb-7">
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-text-primary mb-4">
+            正在阅读
+          </h2>
+
+          <!-- Carousel - Mobile -->
+          <div class="md:hidden">
+            <div class="carousel-track" id="carouselMobile" style="padding-left: 20px; padding-right: 20px;">
+              <div
+                v-for="novel in inProgressNovels"
+                :key="'mobile-' + novel.id"
+                class="reading-card w-[calc(100vw-40px)] max-w-[360px]"
+                @click="goToNovel(novel.id)"
+              >
+                <div class="flex">
+                  <div class="p-4 flex items-center">
+                    <div
+                      class="book-cover w-[70px] h-[100px]"
+                      :style="{ background: novel.gradient }"
+                    >
+                      <span class="cover-letter text-3xl" :style="{ color: novel.textColor }">{{ novel.title.charAt(0) }}</span>
+                    </div>
+                  </div>
+                  <div class="flex-1 py-4 pr-4 flex flex-col justify-center min-w-0">
+                    <h3 class="font-serif font-semibold text-base text-text-primary mb-1 truncate">
+                      {{ novel.title }}
+                    </h3>
+                    <p class="text-xs text-text-muted mb-3">{{ novel.author || '未知' }}</p>
+                    <div class="flex items-center gap-3 mb-3">
+                      <div class="progress-bar flex-1">
+                        <div class="progress-fill" :style="{ width: novel.progress + '%' }"></div>
+                      </div>
+                      <span class="text-xs font-semibold text-progress-orange min-w-[36px]">{{ novel.progress }}%</span>
+                    </div>
+                    <button class="continue-btn self-start">Continue</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Indicators -->
+            <div class="flex justify-center gap-2 mt-2">
+              <span
+                v-for="(_, index) in inProgressNovels"
+                :key="'ind-' + index"
+                class="indicator"
+                :class="{ active: currentIndex === index }"
+                @click="scrollToCard(index, 'carouselMobile')"
+              ></span>
+            </div>
+          </div>
+
+          <!-- Carousel - Tablet & Desktop -->
+          <div class="hidden md:block">
+            <div class="carousel-track" id="carouselTablet" style="padding-left: 20px; padding-right: 20px;">
+              <div
+                v-for="novel in inProgressNovels"
+                :key="'tablet-' + novel.id"
+                class="reading-card w-[320px] lg:w-[380px]"
+                @click="goToNovel(novel.id)"
+              >
+                <div class="flex">
+                  <div class="p-5 flex items-center">
+                    <div
+                      class="book-cover w-[85px] h-[120px]"
+                      :style="{ background: novel.gradient }"
+                    >
+                      <span class="cover-letter text-4xl" :style="{ color: novel.textColor }">{{ novel.title.charAt(0) }}</span>
+                    </div>
+                  </div>
+                  <div class="flex-1 py-5 pr-5 flex flex-col justify-center min-w-0">
+                    <h3 class="font-serif font-semibold text-lg text-text-primary mb-2 truncate">
+                      {{ novel.title }}
+                    </h3>
+                    <p class="text-sm text-text-muted mb-4">{{ novel.author || '未知' }}</p>
+                    <div class="flex items-center gap-3 mb-4">
+                      <div class="progress-bar flex-1" style="height: 6px;">
+                        <div class="progress-fill" :style="{ width: novel.progress + '%' }"></div>
+                      </div>
+                      <span class="text-sm font-semibold text-progress-orange min-w-[40px]">{{ novel.progress }}%</span>
+                    </div>
+                    <button class="continue-btn self-start" style="padding: 10px 24px; font-size: 13px;">Continue</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Indicators -->
+            <div class="flex justify-center gap-2 mt-3" v-if="inProgressNovels.length > 1">
+              <span
+                v-for="(_, index) in inProgressNovels"
+                :key="'ind-tablet-' + index"
+                class="indicator"
+                :class="{ active: currentIndex === index }"
+                @click="scrollToCard(index, 'carouselTablet')"
+              ></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recommended Section -->
+        <section>
+          <h2 class="font-serif text-lg sm:text-xl font-bold text-text-primary mb-4">
+            推荐阅读
+          </h2>
+
+          <!-- Mobile: 1 column -->
+          <div class="flex flex-col gap-3 sm:hidden">
+            <div
+              v-for="novel in filteredNovels"
+              :key="'rec-mobile-' + novel.id"
+              class="recommend-card p-3"
+              @click="goToNovel(novel.id)"
+            >
+              <div class="flex gap-3">
+                <div
+                  class="book-cover w-[52px] h-[72px] flex-shrink-0"
+                  :style="{ background: novel.gradient }"
+                >
+                  <span class="cover-letter text-xl" :style="{ color: novel.textColor }">{{ novel.title.charAt(0) }}</span>
+                </div>
+                <div class="flex-1 flex flex-col justify-center min-w-0">
+                  <h3 class="font-serif font-semibold text-sm text-text-primary mb-2 truncate">
+                    {{ novel.title }}
+                  </h3>
+                  <div class="flex gap-2 flex-wrap">
+                    <span class="tag">{{ novel.examLabel }}</span>
+                    <span class="tag" v-if="novel.genre">{{ novel.genre }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tablet: 2 columns -->
+          <div class="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div
+              v-for="novel in filteredNovels"
+              :key="'rec-tablet-' + novel.id"
+              class="recommend-card p-4"
+              @click="goToNovel(novel.id)"
+            >
+              <div class="flex gap-4">
+                <div
+                  class="book-cover w-[60px] h-[80px] flex-shrink-0"
+                  :style="{ background: novel.gradient }"
+                >
+                  <span class="cover-letter text-2xl" :style="{ color: novel.textColor }">{{ novel.title.charAt(0) }}</span>
+                </div>
+                <div class="flex-1 flex flex-col justify-center min-w-0">
+                  <h3 class="font-serif font-semibold text-base text-text-primary mb-2 truncate">
+                    {{ novel.title }}
+                  </h3>
+                  <div class="flex gap-2 flex-wrap">
+                    <span class="tag">{{ novel.examLabel }}</span>
+                    <span class="tag" v-if="novel.genre">{{ novel.genre }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Empty State -->
+        <div v-if="!loading && filteredNovels.length === 0" class="text-center py-20">
+          <p class="text-text-muted">暂无符合条件的小说</p>
+        </div>
+      </template>
+    </main>
+
+    <!-- Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item" :class="{ active: currentTab === 'novels' }" @click="switchTab('novels')">
+        <span class="nav-icon-wrap"><i class="fa-solid fa-book-open"></i></span>
+        <span>小说</span>
+      </button>
+      <button class="nav-item" :class="{ active: currentTab === 'words' }" @click="switchTab('words')">
+        <span class="nav-icon-wrap"><i class="fa-solid fa-spell-check"></i></span>
+        <span>单词</span>
+      </button>
+      <button class="nav-item" :class="{ active: currentTab === 'profile' }" @click="switchTab('profile')">
+        <span class="nav-icon-wrap"><i class="fa-solid fa-user"></i></span>
+        <span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesomeesome/6.4.0/css/all.min.css">
+  <script>
+    const { createApp, ref, computed, onMounted } = Vue
+
+    createApp({
+      setup() {
+        const novels = ref([
+          { id: 1, title: 'The Designed Heir', author: 'Anson Lee', exam_type: 'cet4', genre: '都市奇幻', progress: 45, gradient: 'linear-gradient(135deg, #7cb083 0%, #5d6b52 100%)', textColor: 'white', examLabel: 'CET-4' },
+          { id: 2, title: 'Eleanor and James', author: 'Anonymous', exam_type: 'cet6', genre: '经典文学', progress: 30, gradient: 'linear-gradient(135deg, #c9a86c 0%, #8b7355 100%)', textColor: 'white', examLabel: 'CET-6' },
+          { id: 3, title: 'The Admission Trap', author: 'Anson', exam_type: 'tem4', genre: '悬疑', progress: 72, gradient: 'linear-gradient(135deg, #a8c4b8 0%, #7cb083 100%)', textColor: 'white', examLabel: '专四' },
+          { id: 4, title: 'Pride and Prejudice', author: 'Jane Austen', exam_type: 'tem8', genre: '经典文学', progress: 55, gradient: 'linear-gradient(135deg, #5d6b52 0%, #7cb083 100%)', textColor: 'white', examLabel: '专八' },
+          { id: 5, title: 'Wuthering Heights', author: 'Emily Bronte', exam_type: 'cet6', genre: '爱情', progress: 20, gradient: 'linear-gradient(135deg, #8b7355 0%, #c9a86c 100%)', textColor: 'white', examLabel: 'CET-6' },
+          { id: 6, title: 'The Great Gatsby', author: 'F. Scott Fitzgerald', exam_type: 'tem4', genre: '美国文学', progress: 88, gradient: 'linear-gradient(135deg, #7cb083 0%, #95c4a8 100%)', textColor: 'white', examLabel: '专四' },
+        ])
+
+        const loading = ref(false)
+        const searchQuery = ref('')
+        const currentIndex = ref(0)
+        const currentTab = ref('novels')
+
+        const switchTab = (name) => {
+          currentTab.value = name
+          alert(`切换到: ${name}`)
+        }
+
+        const inProgressNovels = computed(() => {
+          return novels.value.filter(novel => novel.progress > 0 && novel.progress < 100)
+        })
+
+        const filteredNovels = computed(() => {
+          let result = novels.value
+          if (searchQuery.value) {
+            result = result.filter(novel =>
+              novel.title.toLowerCase().includes(searchQuery.value.toLowerCase())
+            )
+          }
+          return result
+        })
+
+        const goToNovel = (id) => {
+          console.log('Navigate to novel:', id)
+          alert(`跳转到小说 ID: ${id}`)
+        }
+
+        const scrollToCard = (index, carouselId) => {
+          const track = document.getElementById(carouselId)
+          if (track) {
+            const card = track.querySelector('.reading-card')
+            if (card) {
+              const cardWidth = card.offsetWidth + 14
+              track.scrollTo({ left: index * cardWidth, behavior: 'smooth' })
+              currentIndex.value = index
+            }
+          }
+        }
+
+        onMounted(() => {
+          // Simulate loading
+          setTimeout(() => {
+            loading.value = false
+          }, 500)
+
+          // Setup carousel scroll listeners
+          setTimeout(() => {
+            ['carouselMobile', 'carouselTablet'].forEach(id => {
+              const track = document.getElementById(id)
+              if (track) {
+                track.addEventListener('scroll', () => {
+                  const card = track.querySelector('.reading-card')
+                  if (card) {
+                    const cardWidth = card.offsetWidth + 14
+                    const newIndex = Math.round(track.scrollLeft / cardWidth)
+                    currentIndex.value = newIndex
+                  }
+                })
+              }
+            })
+          }, 100)
+        })
+
+        return {
+          novels,
+          loading,
+          searchQuery,
+          currentIndex,
+          currentTab,
+          switchTab,
+          inProgressNovels,
+          filteredNovels,
+          goToNovel,
+          scrollToCard
+        }
+      }
+    }).mount('#app')
+</script>
+</body>
+</html>

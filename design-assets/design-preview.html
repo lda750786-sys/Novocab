@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小说背单词 - 设计规范预览</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #5d6b52;
+      --color-secondary: #a8c4b8;
+      --color-accent: #7cb083;
+      --color-bg: #f8faf7;
+      --color-bg-card: #ffffff;
+      --color-bg-elevated: #eef3ee;
+      --color-text: #4a5642;
+      --color-text-secondary: #7a8676;
+      --color-text-muted: #b2bda9;
+      --color-success: #7cb083;
+      --color-warning: #e8d9a8;
+      --color-error: #d4a5a5;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', sans-serif;
+      background: #f0f0f0;
+      padding: 40px 20px;
+      color: var(--color-text);
+    }
+
+    .container {
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .phone-frame {
+      background: var(--color-bg);
+      border-radius: 40px;
+      padding: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    .section {
+      margin-bottom: 40px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+
+    /* Colors */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .color-swatch {
+      aspect-ratio: 1;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 8px 4px 6px;
+      font-size: 9px;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .color-swatch span {
+      font-weight: 600;
+    }
+
+    /* Typography */
+    .type-sample {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-bg-elevated);
+    }
+
+    .type-sample:last-child { border-bottom: none; }
+
+    .type-label {
+      font-size: 10px;
+      color: var(--color-text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* Buttons */
+    .button-sample {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 44px;
+      background: var(--color-accent);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(124, 176, 131, 0.35);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      height: 44px;
+      background: var(--color-bg-elevated);
+      color: var(--color-primary);
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Cards */
+    .card-sample {
+      background: var(--color-bg-card);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(74, 86, 66, 0.08);
+      margin-top: 12px;
+    }
+
+    /* Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      padding: 5px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      background: var(--color-bg-elevated);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--color-accent);
+      color: white;
+    }
+
+    /* Search Bar */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--color-bg-card);
+      border-radius: 20px;
+      padding: 12px 16px;
+      box-shadow: 0 2px 8px rgba(74, 86, 66, 0.08);
+      margin-top: 12px;
+    }
+
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      color: var(--color-text);
+    }
+
+    .search-bar input::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    /* List Item */
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--color-bg-card);
+      border-radius: 20px;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .list-item:active {
+      background: var(--color-bg-elevated);
+    }
+
+    /* Status Tags */
+    .status-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .status-tag {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .status-mastered {
+      background: rgba(124, 176, 131, 0.15);
+      color: var(--color-accent);
+    }
+
+    .status-learning {
+      background: rgba(232, 217, 168, 0.4);
+      color: #7a6b4a;
+    }
+
+    /* Progress Card */
+    .progress-card {
+      background: linear-gradient(135deg, #7cb083 0%, #8fc49a 100%);
+      border-radius: 28px;
+      padding: 20px;
+      color: white;
+      margin-top: 12px;
+    }
+
+    .progress-bar {
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      height: 8px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: white;
+      border-radius: 999px;
+      height: 100%;
+      width: 65%;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 8px 0;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      background: var(--color-bg-card);
+      border-top: 1px solid var(--color-bg-elevated);
+      margin-top: 20px;
+      border-radius: 0 0 20px 20px;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 24px;
+      color: var(--color-text-muted);
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--color-accent);
+    }
+
+    .nav-item span {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    /* Novel Card */
+    .novel-card {
+      display: flex;
+      gap: 16px;
+      background: var(--color-bg-card);
+      border-radius: 20px;
+      padding: 16px;
+      margin-top: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .novel-card:active {
+      transform: scale(0.98);
+    }
+
+    .novel-cover {
+      width: 72px;
+      height: 96px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: 600;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #7cb083 0%, #5d6b52 100%);
+    }
+
+    .novel-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .novel-author {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+      margin-top: 4px;
+    }
+
+    .novel-meta {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .novel-level {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--color-bg-elevated);
+      color: var(--color-accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="phone-frame">
+      <!-- Colors -->
+      <div class="section">
+        <div class="section-title">Colors 颜色</div>
+        <div class="color-grid">
+          <div class="color-swatch" style="background: #5d6b52;"><span>Primary</span></div>
+          <div class="color-swatch" style="background: #a8c4b8;"><span>Secondary</span></div>
+          <div class="color-swatch" style="background: #7cb083;"><span>Accent</span></div>
+          <div class="color-swatch" style="background: #f8faf7; color: #4a5642; text-shadow: none;"><span>BG</span></div>
+        </div>
+        <div class="color-grid" style="margin-top: 8px;">
+          <div class="color-swatch" style="background: #ffffff; color: #4a5642; text-shadow: none; border: 1px solid #eef3ee;"><span>Card</span></div>
+          <div class="color-swatch" style="background: #4a5642;"><span>Text</span></div>
+          <div class="color-swatch" style="background: #7cb083;"><span>Success</span></div>
+          <div class="color-swatch" style="background: #e8d9a8; color: #7a6b4a; text-shadow: none;"><span>Warning</span></div>
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="section">
+        <div class="section-title">Typography 字体</div>
+        <div class="type-sample">
+          <div class="type-label">Page Title / 页面标题 (18px, semibold)</div>
+          <div style="font-size: 18px; font-weight: 600;">小说背单词</div>
+        </div>
+        <div class="type-sample">
+          <div class="type-label">Card Title / 卡片标题 (16px, semibold)</div>
+          <div style="font-size: 16px; font-weight: 600;">The Great Gatsby</div>
+        </div>
+        <div class="type-sample">
+          <div class="type-label">Body / 正文 (15px, line-height: 2)</div>
+          <div style="font-size: 15px; line-height: 2;">Once upon a time in a faraway land...</div>
+        </div>
+        <div class="type-sample">
+          <div class="type-label">Caption / 说明文字 (14px)</div>
+          <div style="font-size: 14px; color: var(--color-text-secondary);">F. Scott Fitzgerald</div>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="section">
+        <div class="section-title">Buttons 按钮</div>
+        <div class="button-sample">
+          <button class="btn-primary">开始学习</button>
+          <button class="btn-secondary">取消</button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="section">
+        <div class="section-title">Search Bar 搜索栏</div>
+        <div class="search-bar">
+          <span style="color: var(--color-text-muted);">🔍</span>
+          <input type="text" placeholder="搜索小说...">
+        </div>
+      </div>
+
+      <!-- Chips -->
+      <div class="section">
+        <div class="section-title">Filter Chips 筛选标签</div>
+        <div class="chip-row">
+          <span class="chip active">专四</span>
+          <span class="chip">专八</span>
+          <span class="chip">考研</span>
+          <span class="chip">托福</span>
+          <span class="chip">雅思</span>
+        </div>
+      </div>
+
+      <!-- Status Tags -->
+      <div class="section">
+        <div class="section-title">Status Tags 状态标签</div>
+        <div class="status-tags">
+          <span class="status-tag status-mastered">已掌握</span>
+          <span class="status-tag status-learning">学习中</span>
+          <span class="status-tag" style="background: var(--color-bg-elevated); color: var(--color-text-secondary);">新词</span>
+        </div>
+      </div>
+
+      <!-- Progress Card -->
+      <div class="section">
+        <div class="section-title">Progress Card 进度卡片</div>
+        <div class="progress-card">
+          <div style="display: flex; justify-content: space-between;">
+            <span style="font-size: 14px; opacity: 0.8;">今日学习</span>
+            <span style="font-size: 12px; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 12px;">连续7天</span>
+          </div>
+          <div style="font-size: 40px; font-weight: 700; margin-top: 8px;">25</div>
+          <div style="font-size: 13px; opacity: 0.8;">已掌握 128 / 500 词</div>
+          <div class="progress-bar">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- List Item -->
+      <div class="section">
+        <div class="section-title">List Item 列表项</div>
+        <div class="list-item">
+          <div>
+            <div style="font-size: 16px; font-weight: 600;">ambitious</div>
+            <div style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">/æmˈbɪʃəs/ adj. 有野心的</div>
+          </div>
+          <span style="color: var(--color-text-muted);">›</span>
+        </div>
+      </div>
+
+      <!-- Novel Card -->
+      <div class="section">
+        <div class="section-title">Novel Card 小说卡片</div>
+        <div class="novel-card">
+          <div class="novel-cover">T</div>
+          <div>
+            <div class="novel-title">The Great Gatsby</div>
+            <div class="novel-author">F. Scott Fitzgerald</div>
+            <div class="novel-meta">
+              <span class="novel-level">B1</span>
+              <span style="font-size: 12px; color: var(--color-text-muted);">5,000词</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div class="section" style="margin-bottom: 0;">
+        <div class="section-title">Bottom Navigation 底部导航</div>
+        <div class="bottom-nav">
+          <div class="nav-item active">
+            <span style="font-size: 24px;">📚</span>
+            <span>小说</span>
+          </div>
+          <div class="nav-item">
+            <span style="font-size: 24px;">📝</span>
+            <span>单词</span>
+          </div>
+          <div class="nav-item">
+            <span style="font-size: 24px;">👤</span>
+            <span>我的</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

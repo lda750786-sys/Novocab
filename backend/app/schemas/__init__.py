@@ -1,6 +1,6 @@
 """Schemas package."""
 from app.schemas.user import UserCreate, UserResponse, TokenResponse, UserLogin
-from app.schemas.novel import NovelCreate, NovelResponse, NovelListResponse, ChapterCreate, ChapterResponse
+from app.schemas.novel import NovelCreate, NovelResponse, NovelListResponse, ChapterCreate, ChapterResponse, NovelWithChaptersResponse
 from app.schemas.word import WordCreate, WordResponse, WordLookupResponse
 from app.schemas.progress import (
     UserVocabularyCreate, UserVocabularyResponse, UserVocabularyUpdate,
@@ -18,6 +18,7 @@ __all__ = [
     "NovelListResponse",
     "ChapterCreate",
     "ChapterResponse",
+    "NovelWithChaptersResponse",
     "WordCreate",
     "WordResponse",
     "WordLookupResponse",
